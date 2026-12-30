@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Eagle Eye • Civic 2005</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{background:#05070a;color:#f5f7fc;font-family:Arial,sans-serif;margin:0;overflow:hidden}
+main{height:100vh;display:flex;flex-direction:column;position:relative;background:linear-gradient(135deg,#171b22,#06080b 50%,#0d1015)}
+header,nav,section,button,.row{display:flex;align-items:center}
+header{height:14%;margin:0 3.7%;border-bottom:1px solid #30343b;justify-content:space-between}
+.brand{font-style:italic;font-size:5.4vmin;letter-spacing:.12em;font-weight:1000;transform:skewX(-7deg) scaleX(1.16);transform-origin:left}
+.stripe{display:inline-block;width:.18em;height:.69em;background:#ff3148;box-shadow:.28em 0 #bd1c2e,.56em 0 #751b29;transform:skewX(-14deg);margin-right:.9em}
+.year{color:#afb6c1;font-size:2.3vmin;margin-left:5.6vmin;letter-spacing:.16em}
+#clock{font-weight:600;font-size:5vmin;letter-spacing:-.04em}
+#ampm{color:#ff4556;font-weight:bold;font-size:2.4vmin;margin:1.3vmin 0 0 .9vmin}
+#date{font-size:2.6vmin;margin-right:3vmin;color:#c1c8d2;letter-spacing:.075em}
+section{height:67%;position:relative;justify-content:space-around}
+.art{width:55%;height:100%;position:relative;display:flex;align-items:center;justify-content:center}
+.art img{width:100%;height:100%;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 66% 61% at 50% 48%,#000 60%,transparent 95%);mask-image:radial-gradient(ellipse 66% 61% at 50% 48%,#000 60%,transparent 95%)}
+.model{position:absolute;bottom:3.8%;display:flex;align-items:center;justify-content:center;left:0;right:0;font-size:2.6vmin;font-weight:bold;letter-spacing:.34em;font-style:italic;text-shadow:0 1px 4px black}
+.model:before,.model:after{content:"";width:12%;height:2px;transform:skewX(-36deg);background:linear-gradient(90deg,transparent,#f82a40);margin:0 2.6% 0 1.5%}
+.model:after{background:linear-gradient(90deg,#f82a40,transparent);margin:0 1.5%}
+.meter{height:100%;width:44%;position:relative;display:flex;align-items:center;justify-content:center}
+.meter>svg{width:100%;height:100%;overflow:visible}
+button{border:0;background:transparent;color:inherit;justify-content:center;font:inherit;cursor:pointer}
+button:active,button:focus-visible{background:#343a46}
+#fix{position:absolute;bottom:2%;left:17%;width:66%;height:18%;font-size:2.6vmin;letter-spacing:.06em;color:#d2d7df;font-weight:600;border-radius:2vmin}
+#fix svg{width:3.9vmin;height:3.9vmin;margin-right:1.4vmin;color:#ff4556}
+#fix.good svg{color:#50e3ae}
+nav{height:19%;background:linear-gradient(#1a1e25,#0d1015);border-top:1px solid #353944;position:relative}
+nav:before{content:"";position:absolute;width:70%;height:2px;left:15%;top:-1px;background:linear-gradient(90deg,transparent,#fa243e,transparent)}
+nav button{width:20%;height:100%;flex-direction:column;font-weight:500;font-size:2.9vmin;letter-spacing:.035em;position:relative}
+nav button+button:after{content:"";height:52%;position:absolute;left:0;width:1px;background:#363a41;top:24%}
+button svg{width:5.7vmin;height:5.7vmin;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+nav svg{margin-bottom:1.55vmin}
+#apps svg{color:#ff4054;fill:currentColor;stroke:none}
+#shade{display:none;background:rgba(0,0,0,.42);position:absolute;inset:0;pointer-events:none;left:0;right:0;bottom:0;top:0}
+.night #shade{display:block}
+#notice{position:absolute;top:14%;left:6%;right:6%;padding:3vmin;border:1px solid #616671;background:#1c2028;border-radius:2vmin;text-align:center;font-size:3.2vmin;display:none;z-index:1}
+@media(max-aspect-ratio:6/5){.year,#date{display:none}.art{height:70%;width:46%}.meter{width:54%}#fix{bottom:9%}}
+@media(orientation:portrait){header{height:10%}section{height:76%;flex-direction:column}.art{height:41%;width:100%}.meter{height:59%;width:100%}nav{height:14%}#fix{bottom:1%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="row"><div class="brand"><i class="stripe"></i>CIVIC</div><div class="year">2005</div></div>
+<div class="row"><span id="date"></span><span id="clock"></span><span id="ampm"></span></div>
+</header>
+<section>
+<div class="art"><img src="civic.jpg" alt="Gun metallic Civic"><div class="model">EAGLE EYE</div></div>
+<div class="meter">
+<svg viewBox="0 0 420 396" text-anchor="middle" aria-label="GPS speed in kilometres per hour">
+<defs>
+<radialGradient id="face"><stop stop-color="#1e242e"/><stop offset=".72" stop-color="#101319"/><stop offset="1" stop-color="#06080c"/></radialGradient>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#a3afbd"/><stop offset=".3" stop-color="#464c55"/><stop offset="1" stop-color="#161920"/></linearGradient>
+<linearGradient id="rev"><stop stop-color="#f71935"/><stop offset="1" stop-color="#ff6570"/></linearGradient>
+</defs>
+<circle cx="210" cy="202" r="181" fill="url(#face)"/>
+<path id="edge" fill="none" stroke="url(#rim)" stroke-width="2"/>
+<path id="track" fill="none" stroke="#343a44" stroke-width="9" stroke-linecap="round"/>
+<path id="live" fill="none" stroke="url(#rev)" stroke-width="9" stroke-linecap="round"/>
+<g id="ticks"></g>
+<g fill="#ff4354" transform="translate(210 129) skewX(-24)"><rect x="-15" y="-7" width="7" height="14"/><rect x="-4" y="-7" width="7" height="14"/><rect x="7" y="-7" width="7" height="14"/></g>
+<text id="speed" x="206" y="246" fill="#fff" font-size="112" font-weight="700" letter-spacing="-5">—</text>
+<text x="211" y="285" font-size="21" fill="#bdc5d1" letter-spacing="4">km/h</text>
+<path d="M163 307H257" stroke="#363c46" stroke-width="2"/>
+</svg>
+<button id="fix" aria-label="GPS status and permissions"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="status">Start GPS</span></button>
+</div>
+</section>
+<nav>
+<button id="maps"><svg viewBox="0 0 24 24"><path d="M12 2 3 22l9-4.8 9 4.8Z"/><path d="M12 2v15" opacity=".4"/></svg>Maps</button>
+<button id="music"><svg viewBox="0 0 24 24"><path d="M8 18V5l13-3v13M8 9l13-3"/><ellipse cx="5" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="15" rx="3" ry="2.6"/></svg>Music</button>
+<button id="apps"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="8.5" height="8.5" rx="2"/><rect x="13.5" y="2" width="8.5" height="8.5" rx="2"/><rect x="2" y="13.5" width="8.5" height="8.5" rx="2"/><rect x="13.5" y="13.5" width="8.5" height="8.5" rx="2"/></svg>Apps</button>
+<button id="night"><svg viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg><span id="mode">Night</span></button>
+<button id="settings"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>Settings</button>
+</nav>
+<div id="shade"></div><div id="notice" role="status"></div>
+</main>
+<script>
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+var nativeApp=location.href.indexOf('file:///android_asset/')===0;
+function point(r,k){var a=(135+k*270/240)*Math.PI/180;return [(210+r*Math.cos(a)).toFixed(2),(202+r*Math.sin(a)).toFixed(2)]}
+function arc(r,k){return 'M'+point(r,0)+' A'+r+' '+r+' 0 '+(k>160?1:0)+' 1 '+point(r,k)}
+function tick(tag,attrs,label){
+ var item=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(var a in attrs)item.setAttribute(a,attrs[a]);
+ if(label!==undefined)item.textContent=label;
+ el('ticks').appendChild(item)
+}
+el('edge').setAttribute('d',arc(185,240));el('track').setAttribute('d',arc(174,240));
+for(var k=0;k<=240;k+=4){
+ var major=k%20===0, outer=point(162,k),inner=point(major?147:155,k),p=point(126,k);
+ tick('line',{x1:outer[0],y1:outer[1],x2:inner[0],y2:inner[1],stroke:k>=200?'#ff4355':major?'#e1e7f0':'#737f8f','stroke-width':major?3:1.6});
+ if(major)tick('text',{x:p[0],y:+p[1]+6,fill:k>=200?'#ff5669':'#c5cdd8','font-size':17,'font-weight':600},k)
+}
+function pad(x){return (x<10?'0':'')+x}
+function clock(){
+ var t=new Date(),h=t.getHours();
+ el('date').textContent='SUN MON TUE WED THU FRI SAT'.split(' ')[t.getDay()]+'  '+pad(t.getDate())+' '+'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')[t.getMonth()];
+ el('clock').textContent=(h%12||12)+':'+pad(t.getMinutes());el('ampm').textContent=h>=12?'PM':'AM'
+}
+clock();setInterval(clock,5000);
+function setNight(on){
+ document.body.className=on?'night':'';
+ el('mode').textContent=on?'Day':'Night';
+ try{localStorage.setItem('dim',on?'1':'0')}catch(e){}
+}
+try{setNight(localStorage.getItem('dim')==='1')}catch(e){}
+el('night').onclick=function(){setNight(!document.body.className)};
+var toast;
+function notice(msg){el('notice').textContent=msg;el('notice').style.display='block';clearTimeout(toast);toast=setTimeout(function(){el('notice').style.display='none'},3600)}
+function action(id){if(nativeApp)location.href='eagle://'+id;else notice('Open the Android app to use this shortcut.')}
+['maps','apps','music','settings'].forEach(function(id){el(id).onclick=function(){action(id)}});
+var expiry,watch=null;
+function display(value,msg){
+ clearTimeout(expiry);
+ el('speed').textContent=value===null?'—':String(value);
+ el('live').setAttribute('d',value?arc(174,value):'');
+ el('status').textContent=msg;el('fix').className=value===null?'':'good';
+}
+window.signal=function(msg){display(null,msg)};
+window.sample=function(mps,accuracy,age,sigma){
+ if(typeof mps!=='number'||!isFinite(mps)||mps<0||mps*3.6>240)return display(null,'No speed');
+ if(!(accuracy>=0&&accuracy<=25)||accuracy===null||!(age>=0&&age<3000)||!(sigma>=0&&sigma<=2))return display(null,'Weak GPS');
+ display(Math.round(mps*3.6),'GPS live');
+ expiry=setTimeout(function(){display(null,'GPS lost')},3000-age)
+};
+el('fix').onclick=function(){
+ if(nativeApp)return action('gps');
+ if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;return display(null,'Start GPS')}
+ if(!navigator.geolocation)return notice('GPS needs a supported device and location access.');
+ display(null,'Searching');
+ watch=navigator.geolocation.watchPosition(function(pos){window.sample(pos.coords.speed,pos.coords.accuracy,Date.now()-pos.timestamp,0)},function(e){
+ display(null,e.code===1?'GPS denied':'No GPS');if(e.code===1)watch=null
+ },{enableHighAccuracy:true,maximumAge:0,timeout:8000})
+};
+document.addEventListener('visibilitychange',function(){if(document.hidden)display(null,'Start GPS')});
+})();
+</script>
+</body>
+</html>

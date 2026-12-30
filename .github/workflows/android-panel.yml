@@ -1,0 +1,95 @@
+name: Android panel test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify APK and launch Android 11
+        timeout-minutes: 10
+        run: |
+          set -eu
+          mkdir results
+          sha256sum EagleEye.apk | tee results/apk.txt
+          BUILD=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$BUILD" verify --verbose EagleEye.apk
+          "$(dirname "$BUILD")/aapt" dump badging EagleEye.apk | sed -n '1,25p'
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          if [ ! -w /dev/kvm ]; then sudo chown "$(id -un)" /dev/kvm; fi
+          IMAGE='system-images;android-30;google_apis;x86_64'
+          sdkmanager --install emulator "$IMAGE" > results/sdk.txt
+          echo no | avdmanager create avd --force --name panel --package "$IMAGE"
+          emulator -avd panel -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -memory 2048 >results/emulator.txt 2>&1 &
+          adb wait-for-device
+          until [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; do sleep 2; done
+          adb shell input keyevent 82
+          adb shell wm size 600x1024
+          adb shell wm density 160
+          adb shell settings put system accelerometer_rotation 0
+          adb shell settings put system user_rotation 1
+          adb shell getprop ro.build.version.release
+      - name: Install and exercise the dashboard
+        run: |
+          set -eu
+          APP=pk.eagle.dashboard
+          adb logcat -c
+          adb install -r EagleEye.apk
+          adb shell am start -W -n "$APP/.Home"
+          sleep 7
+          check() {
+            adb exec-out screencap -p > "results/$1.png"
+            adb shell dumpsys window | grep mCurrentFocus | tee -a results/focus.txt | grep -F "$APP"
+            adb shell pidof "$APP"
+            echo "Captured $1"
+          }
+          check start
+          adb shell uiautomator dump /sdcard/ui.xml || true
+          adb pull /sdcard/ui.xml results/start.xml || true
+          adb shell screenrecord --time-limit 23 --bit-rate 2500000 /sdcard/panel.mp4 &
+          RECORD=$!
+          sleep 2
+          for step in '240 424 signals' '838 505 demo' '571 40 beam' '484 40 hazards' '867 543 exit' '679 538 night'; do
+            read -r x y name <<< "$step"
+            adb shell input tap "$x" "$y"
+            sleep 1.5
+            check "$name"
+          done
+          wait "$RECORD" || true
+          adb pull /sdcard/panel.mp4 results/panel.mp4 || true
+          adb shell input keyevent 3
+          sleep 1
+          adb shell am start -W -n "$APP/.Home"
+          sleep 2
+          check resume
+          adb shell pm grant "$APP" android.permission.ACCESS_COARSE_LOCATION
+          adb shell pm grant "$APP" android.permission.ACCESS_FINE_LOCATION
+          adb shell am force-stop "$APP"
+          adb shell am start -W -n "$APP/.Home"
+          sleep 4
+          adb emu geo fix 0.001 0.001 0 8 20
+          sleep 1
+          check gps
+          sleep 4
+          check stale
+          if adb logcat -d -b crash | grep -F "$APP"; then exit 1; fi
+          echo 'APK installation, launch, foreground and resume passed. Inspect the screenshots for UI and sensor behaviour.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Collect emulator diagnostics
+        if: always()
+        run: |
+          mkdir -p results
+          timeout 10 adb logcat -d -b crash > results/crash.txt || true
+          tail -40 results/crash.txt || true
+          timeout 10 adb logcat -d | grep -E 'chromium|pk.eagle.dashboard|AndroidRuntime|WebViewFactory' | tail -120 > results/runtime.txt || true
+          tail -12 results/emulator.txt || true
+          adb emu kill || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-panel-test
+          path: results/
+          retention-days: 3

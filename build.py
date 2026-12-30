@@ -39,9 +39,9 @@ def manifest():
         xml.append(chunk(0x102,line,pack('<II6H',no,sid(tag),20,20,len(attrs),0,0,0)+items))
     def end(tag):xml.append(chunk(0x103,line,u(no)+u(sid(tag))))
     def leaf(tag,**attrs):start(tag,**attrs);end(tag)
-    start('manifest',package='pk.eagle.dashboard',versionCode=1,versionName='1.0')
+    start('manifest',package='pk.eagle.dashboard',versionCode=2,versionName='2.0')
     leaf('uses-sdk',minSdkVersion=23,targetSdkVersion=28)
-    for perm in ('ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION'):
+    for perm in ('ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION','BLUETOOTH'):
         leaf('uses-permission',name='android.permission.'+perm)
     start('application',label='Eagle Eye',theme=(1,0x01030007),hardwareAccelerated=True)
     start('activity',name='pk.eagle.dashboard.Home',exported=True,screenOrientation=0)

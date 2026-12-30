@@ -42,16 +42,79 @@ nav svg{margin-bottom:1.55vmin}
 #notice{position:absolute;top:14%;left:6%;right:6%;padding:3vmin;border:1px solid #616671;background:#1c2028;border-radius:2vmin;text-align:center;font-size:3.2vmin;display:none;z-index:1}
 @media(max-aspect-ratio:6/5){.year,#date{display:none}.art{height:70%;width:46%}.meter{width:54%}#fix{bottom:9%}}
 @media(orientation:portrait){header{height:10%}section{height:76%;flex-direction:column}.art{height:41%;width:100%}.meter{height:59%;width:100%}nav{height:14%}#fix{bottom:1%}}
+.brand{font-size:4.8vmin}
+.year{margin-left:6.4vmin}
+header{position:relative;margin:0 3%}
+#date{display:none}
+#lamps{position:absolute;left:26%;width:48%;height:100%;display:flex;align-items:center;justify-content:space-between}
+#lamps button{height:100%;width:20%;flex-direction:column;font-weight:bold;font-size:1.8vmin;letter-spacing:.06em;color:#98a4b6}
+#lamps svg{height:5.7vmin;width:6.8vmin;stroke-width:1.9;margin-bottom:.5vmin}
+#lamps .on{color:#40ec95}
+#lamps .off{color:#748091}
+#lamps #high.on{color:#4e9eff}
+#lamps #hazard.on{color:#ff4252}
+#lamps .pulse svg{animation:blink .78s steps(1,end) infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.24}}
+.art{display:block}
+#car{height:73%;width:100%;position:relative;display:flex;align-items:center;justify-content:center}
+#bodywork{position:relative;width:70.5vmin;max-width:98%;flex:none}
+#bodywork img{display:block;height:auto;width:100%}
+.model{bottom:0;font-size:2.05vmin}
+.lens{position:absolute;top:50%;left:8.2%;width:4.8%;height:6.2%;border-radius:50%;display:none;background:#fff;box-shadow:0 0 1.5vmin .5vmin #d9f9ff,0 0 6vmin 1.7vmin #83bffb95}
+.lens.near{left:41.7%;top:51%}
+.lit .lens,.bright .lens{display:block}
+.bright .lens{box-shadow:0 0 2vmin 1vmin white,0 0 7vmin 3vmin #64beff,0 0 12vmin 4vmin #227aff8c}
+#tach{height:27%;width:88%;margin:auto;flex-direction:column;justify-content:center;align-items:stretch}
+#tach .row{width:100%;justify-content:space-between}
+#rpm{font-weight:bold;font-size:4.7vmin;letter-spacing:-.04em}
+.unit{font-size:2vmin;letter-spacing:.1em;color:#c2cbd8;margin:0 0 0 1.2vmin}
+#link{font-size:2.2vmin;letter-spacing:.04em;color:#c4cedb}
+#link:after{content:"  ›";color:#ff4054;font-size:3vmin}
+#bar{display:flex;justify-content:space-between;height:2.1vmin;transform:skewX(-14deg);margin:.7vmin 0}
+#bar i{width:2.05%;background:#343d48;border-radius:1px}
+#bar i:nth-child(n+36){background:#642d39}
+#bar .rev{background:#efeff3}
+#bar .rev:nth-child(n+16){background:#ff3b4e}
+#scale{font-size:2vmin;color:#afbbce;font-weight:bold}
+#scale span:nth-child(n+8){color:#ff6071}
+#panel{position:absolute;top:0;bottom:0;left:0;right:0;z-index:3;background:#06090efc;background:rgba(6,9,14,.98);padding:3vmin 6%;display:none}
+#panel.open{display:flex;flex-direction:column;justify-content:space-around;justify-content:space-evenly}
+#panel .row{justify-content:space-between}
+#panel h2{font-size:4vmin;margin:0}
+#panel p{font-size:2.7vmin;color:#b5bfcd;margin:.5vmin 0;line-height:1.4}
+#panel button,#testbar button{background:#202731;border:1px solid #435061;border-radius:1.5vmin;height:10vmin;font-size:2.8vmin;padding:0 3vmin;color:#fff}
+#panel button:active,#testbar button:active{background:#652532}
+#panel .small{color:#ff7887;letter-spacing:.07em;font-size:2.3vmin;font-weight:bold}
+#testbar{height:19%;display:none;background:#241b18;border-top:2px solid #f90;color:#ffbc57;justify-content:space-around;padding:0 2%;font-size:2.7vmin}
+#testbar input{width:35%;height:11vmin;accent-color:#ff4855}
+.testing #testbar{display:flex}
+.testing nav{display:none}
+.testing #link{color:#ffbc57}
+#shade{z-index:4}
+@media(max-aspect-ratio:3/2){.year{display:none}#lamps{left:24%;width:52%}#panel button{font-size:2.3vmin;padding:0 1.8vmin}}
+@media(orientation:portrait){.art{height:40%}#bodywork{width:61vmin}#car{height:70%}#tach{height:30%}#panel .row{flex-wrap:wrap}#clock{font-size:4vmin}.brand{font-size:3.2vmin}#testbar{height:14%}}
 </style>
 </head>
 <body>
 <main>
 <header>
 <div class="row"><div class="brand"><i class="stripe"></i>CIVIC</div><div class="year">2005</div></div>
+<div id="lamps">
+<button id="left" aria-label="Left indicator"><svg viewBox="0 0 32 26"><path fill="currentColor" stroke="none" d="M1 13 16 1v7h15v10H16v7Z"/></svg><span>LEFT</span></button>
+<button id="low" aria-label="Headlights"><svg viewBox="0 0 32 26"><path d="M16 3Q11 13 16 23C34 23 34 3 16 3ZM2 10l9-5M2 15l9-5M2 20l9-5M2 25l9-5"/></svg><span>LIGHTS</span></button>
+<button id="hazard" aria-label="Hazards"><svg viewBox="0 0 32 26"><path d="M16 2 2 24h28Z"/><path fill="currentColor" d="M16 11 11 19h10Z"/></svg><span>HAZARD</span></button>
+<button id="high" aria-label="High beam"><svg viewBox="0 0 32 26"><path d="M16 3Q11 13 16 23C34 23 34 3 16 3ZM2 5h9M2 10h8M2 15h8M2 20h9"/></svg><span>HIGH</span></button>
+<button id="right" aria-label="Right indicator"><svg viewBox="0 0 32 26"><path fill="currentColor" stroke="none" d="M31 13 16 1v7H1v10h15v7Z"/></svg><span>RIGHT</span></button>
+</div>
 <div class="row"><span id="date"></span><span id="clock"></span><span id="ampm"></span></div>
 </header>
 <section>
-<div class="art"><img src="civic.jpg" alt="Gun metallic Civic"><div class="model">EAGLE EYE</div></div>
+<div class="art">
+<div id="car"><div id="bodywork"><img src="civic.jpg" alt="Gun metallic Civic"><i class="lens"></i><i class="lens near"></i></div><div class="model">EAGLE EYE</div></div>
+<button id="tach" aria-label="Vehicle signals and RPM">
+<div class="row"><div><span id="rpm">—</span><span class="unit">RPM</span></div><span id="link">Vehicle signals</span></div>
+<div id="bar"></div><div id="scale" class="row"></div>
+</button></div>
 <div class="meter">
 <svg viewBox="0 0 420 396" text-anchor="middle" aria-label="GPS speed in kilometres per hour">
 <defs>
@@ -79,6 +142,14 @@ nav svg{margin-bottom:1.55vmin}
 <button id="night"><svg viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg><span id="mode">Night</span></button>
 <button id="settings"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>Settings</button>
 </nav>
+<div id="testbar" class="row"><strong>DEMO ONLY</strong><label for="demoRpm">RPM</label><input id="demoRpm" type="range" min="0" max="8000" value="2400" step="50"><button id="quit">Exit demo</button></div>
+<div id="panel" role="dialog" aria-label="Vehicle signals">
+<div class="row"><h2>Vehicle signals</h2><button id="closePanel">Done</button></div>
+<div><p class="small">READ ONLY &nbsp; / &nbsp; SET UP WHILE PARKED</p><p id="state">No vehicle connected</p><p>Grey symbols with a dash mean unknown. Use the factory gauges.</p></div>
+<div><p>Pair a compatible Bluetooth Classic device in Android settings first.</p><div class="row"><button id="obd">OBD2 · RPM only</button><button id="bridge">EE1 · All signals</button><button id="disconnect">Disconnect</button></div></div>
+<div><p>EE1 needs a matching sensor bridge. A regular OBD2 adapter cannot supply the light signals here.</p></div>
+<div class="row"><p>Parked preview only. Tap the five symbols to test them.</p><button id="demo">Try demo</button></div>
+</div>
 <div id="shade"></div><div id="notice" role="status"></div>
 </main>
 <script>
@@ -121,6 +192,8 @@ function action(id){if(nativeApp)location.href='eagle://'+id;else notice('Open t
 var expiry,watch=null;
 function display(value,msg){
  clearTimeout(expiry);
+ if(value!==null)moving=value>0;
+ if(moving){endDemo();closePanel()}
  el('speed').textContent=value===null?'—':String(value);
  el('live').setAttribute('d',value?arc(174,value):'');
  el('status').textContent=msg;el('fix').className=value===null?'':'good';
@@ -141,7 +214,121 @@ el('fix').onclick=function(){
  display(null,e.code===1?'GPS denied':'No GPS');if(e.code===1)watch=null
  },{enableHighAccuracy:true,maximumAge:0,timeout:8000})
 };
-document.addEventListener('visibilitychange',function(){if(document.hidden)display(null,'Start GPS')});
+var moving=false,preview=false,stopTest,stale,connectTimer,source='',lastStamp=0;
+var labels={left:'LEFT',low:'LIGHTS',hazard:'HAZARD',high:'HIGH',right:'RIGHT'};
+var lamps={},segments=[],stage=document.querySelector('main');
+for(var n=0;n<40;n++){var seg=document.createElement('i');el('bar').appendChild(seg);segments.push(seg)}
+for(n=0;n<=8;n++){var label=document.createElement('span');label.textContent=n;el('scale').appendChild(label)}
+function rpm(v){
+ var valid=typeof v==='number'&&isFinite(v)&&v>=0&&v<=8000;
+ el('rpm').textContent=valid?Math.round(v):'—';
+ segments.forEach(function(seg,i){var c=valid&&i<Math.round(v/200)?'rev':'';if(seg.className!==c)seg.className=c})
+}
+function lights(s){
+ lamps=s;
+ Object.keys(labels).forEach(function(id){
+  var state=s[id],on=state===true,off=state===false;
+  var arrow=id==='left'||id==='right'||id==='hazard';
+  var c=on?'on'+(arrow?' pulse':''):off?'off':'';
+  if(el(id).className!==c)el(id).className=c;
+  var text=labels[id]+(on?' ON':off?' OFF':' –');
+  if(el(id).lastElementChild.textContent!==text)el(id).lastElementChild.textContent=text;
+ });
+ el('bodywork').className=s.high?'bright':s.low?'lit':'';
+}
+function resetData(text){
+ clearTimeout(stale);rpm(null);lights({});
+ el('link').textContent=text||'Vehicle signals';
+}
+function closePanel(){el('panel').className=''}
+function openPanel(){
+ if(moving)return notice('Set up vehicle signals while parked.');
+ if(!preview)el('panel').className='open'
+}
+el('tach').onclick=openPanel;el('closePanel').onclick=closePanel;
+function endDemo(){
+ if(!preview)return;
+ clearTimeout(stopTest);preview=false;stage.className='';resetData();
+}
+function disconnect(){
+ if(nativeApp&&source)action('disconnect');
+ source='';lastStamp=0;clearTimeout(connectTimer);endDemo();resetData();
+ el('state').textContent='No vehicle connected';
+}
+el('disconnect').onclick=disconnect;
+el('demo').onclick=function(){
+ if(moving)return;
+ disconnect();closePanel();preview=true;stage.className='testing';
+ el('link').textContent='DEMO · Tap icons';
+ el('demoRpm').value=2400;rpm(2400);
+ lights({left:true,low:true,hazard:false,high:false,right:false});
+ stopTest=setTimeout(endDemo,30000)
+};
+el('demoRpm').oninput=function(){if(preview)rpm(+this.value)};
+el('quit').onclick=endDemo;
+Object.keys(labels).forEach(function(id){
+ el(id).onclick=function(){
+  if(!preview)return openPanel();
+  if(id==='hazard'){lamps.left=lamps.right=lamps.hazard=!lamps.hazard}
+  else if(id==='left'||id==='right'){
+   var on=lamps.hazard||!lamps[id];
+   lamps.left=lamps.right=lamps.hazard=false;lamps[id]=on
+  }else if(id==='low'){lamps.low=!lamps.low;if(!lamps.low)lamps.high=false}
+  else{lamps.high=!lamps.high;if(lamps.high)lamps.low=true}
+  lights(lamps)
+ }
+});
+['obd','bridge'].forEach(function(mode){
+ el(mode).onclick=function(){
+  if(moving)return;
+  if(!nativeApp){el('state').textContent='Bluetooth is available in the Android APK.';return}
+  disconnect();source=mode;closePanel();resetData('Select device');
+  el('state').textContent='Choose a paired device';
+  connectTimer=setTimeout(function(){disconnect();resetData('Link timed out')},30000);
+  action(mode)
+ }
+});
+function bit(t){return t==='1'?true:t==='0'?false:null}
+function parseFrame(mode,raw){
+ if(mode==='obd'){
+  var lines=raw.toUpperCase().split(/[\r\n]+/);
+  for(var i=0;i<lines.length;i++){
+   var m=lines[i].replace(/[ \t]/g,'').match(/^(?:SEARCHING\.\.\.)?410C([A-F0-9]{4})$/);
+   if(m&&parseInt(m[1],16)<=32000)return {rpm:parseInt(m[1],16)/4}
+  }
+ }else if(mode==='bridge'){
+  var a=raw.trim().match(/^EE1,(-|\d{1,4}),([01-]),([01-]),([01-]),([01-]),([01-])$/);
+  if(a&&!(+a[1]>8000)){
+   var hazard=bit(a[6]);
+   return {rpm:a[1]==='-'?null:+a[1],low:bit(a[2]),high:bit(a[3]),left:hazard||bit(a[4]),right:hazard||bit(a[5]),hazard:hazard}
+  }
+ }
+ return null
+}
+window.vehicleEvent=function(mode,encoded,stamp){
+ if(preview||document.hidden)return;
+ if(mode==='error'||mode==='empty'){
+  clearTimeout(connectTimer);source='';lastStamp=0;
+  resetData(mode==='empty'?'Pair device':'Link closed');
+  el('state').textContent=mode==='empty'?'Enable Bluetooth and pair a device first.':'Connection closed. Check the adapter and retry.';
+  return
+ }
+ if(mode==='ready'){
+  source=encoded;lastStamp=0;clearTimeout(connectTimer);resetData('Waiting for data');
+  el('state').textContent='Connected · Waiting for vehicle data';return
+ }
+ if(source!==mode||typeof stamp!=='number'||stamp<lastStamp)return;
+ var age=Date.now()-stamp,frame=null;
+ if(age>=0&&age<1800&&encoded.length<=512)try{frame=parseFrame(mode,atob(encoded))}catch(e){}
+ if(!frame){resetData('No valid signal');el('state').textContent='No valid signal';return}
+ lastStamp=stamp;rpm(frame.rpm);lights(frame);
+ el('link').textContent=mode==='obd'?'OBD2 · RPM':'EE1 · Connected';
+ el('state').textContent=mode==='obd'?'OBD2 connected · RPM only':'EE1 sensor bridge connected';
+ clearTimeout(stale);
+ stale=setTimeout(function(){resetData('Signal lost');el('state').textContent='Vehicle signal lost'},1800-age)
+};
+resetData();
+document.addEventListener('visibilitychange',function(){if(document.hidden){endDemo();closePanel();display(null,'Start GPS');clearTimeout(connectTimer);resetData();source='';el('state').textContent='No vehicle connected'}});
 })();
 </script>
 </body>

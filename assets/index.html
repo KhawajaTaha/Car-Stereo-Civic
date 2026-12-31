@@ -731,9 +731,12 @@ function sweep(){
 
 /* Settings: name, welcome text, number plate. Kept on this stereo only. */
 var root=document.documentElement,my={name:'',to:'',say:'',plate:'',tone:'white',hello:true,voice:true};
-try{var had=JSON.parse(saved('my'))||{};for(var key in my)if(typeof had[key]===typeof my[key])my[key]=had[key]}catch(e){}
 var PLATES={white:['#d9dbd6','#14171a'],yellow:['#e2b21c','#14171a'],black:['#1a1d20','#e8e9e4']};
-if(!PLATES[my.tone])my.tone='white';
+function take(json){
+ try{var had=JSON.parse(json)||{};for(var key in my)if(typeof had[key]===typeof my[key])my[key]=had[key]}catch(e){}
+ if(!PLATES[my.tone])my.tone='white'
+}
+take(saved('my'));
 function cleanPlate(t){return t.toUpperCase().replace(/[^A-Z0-9 -]/g,'').replace(/\s+/g,' ').replace(/^ /,'').slice(0,10)}
 function showMine(){
  var plate=cleanPlate(my.plate).trim(),t=el('platetext'),paint=PLATES[my.tone];
@@ -746,18 +749,28 @@ function showMine(){
  each(el('tones').children,function(b){b.className='tone-'+b.getAttribute('data-tone')+(b.getAttribute('data-tone')===my.tone?' on':'')});
  [['myHello',my.hello],['myVoice',my.voice]].forEach(function(x){el(x[0]).textContent=x[1]?'On':'Off';el(x[0]).setAttribute('aria-pressed',x[1])});
 }
-function saveMine(){keep('my',JSON.stringify(my));showMine()}
+/* The page's own storage can lose the last seconds when power is cut, so Android keeps
+   the real copy and hands it back at every start. */
+var keeping=null;
+function flush(){if(keeping===null)return;clearTimeout(keeping);keeping=null;if(nativeApp)action('keep/'+encodeURIComponent(JSON.stringify(my)))}
+function saveMine(){keep('my',JSON.stringify(my));showMine();clearTimeout(keeping);keeping=setTimeout(flush,300)}
+window.mine=function(slot,b64){
+ if(!b64||keeping!==null)return;
+ take(decode(b64));keep('my',JSON.stringify(my));fill();showMine()
+};
 [['myName','name'],['myTo','to'],['mySay','say'],['myPlate','plate']].forEach(function(x){
- var box=el(x[0]);box.value=my[x[1]];
+ var box=el(x[0]);
  box.oninput=function(){my[x[1]]=x[1]==='plate'?cleanPlate(box.value):box.value;saveMine()};
  box.onchange=function(){box.value=my[x[1]]};
  box.onkeydown=function(e){if(e.keyCode===13)box.blur()}
 });
+function fill(){[['myName','name'],['myTo','to'],['mySay','say'],['myPlate','plate']].forEach(function(x){if(document.activeElement!==el(x[0]))el(x[0]).value=my[x[1]]})}
+fill();
 each(el('tones').children,function(b){b.onclick=function(){my.tone=b.getAttribute('data-tone');saveMine()}});
 el('myHello').onclick=function(){my.hello=!my.hello;saveMine()};
 el('myVoice').onclick=function(){my.voice=!my.voice;saveMine()};
 showMine();
-function closeMine(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();el('mine').className='sheet'}
+function closeMine(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();flush();el('mine').className='sheet'}
 el('settings').onclick=function(){
  if(moving)return notice('Park first, then change settings.');
  if(!preview)el('mine').className='sheet open'

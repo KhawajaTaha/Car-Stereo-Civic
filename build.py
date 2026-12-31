@@ -39,7 +39,7 @@ def manifest():
         xml.append(chunk(0x102,line,pack('<II6H',no,sid(tag),20,20,len(attrs),0,0,0)+items))
     def end(tag):xml.append(chunk(0x103,line,u(no)+u(sid(tag))))
     def leaf(tag,**attrs):start(tag,**attrs);end(tag)
-    start('manifest',package='pk.eagle.dashboard',versionCode=6,versionName='3.2')
+    start('manifest',package='pk.eagle.dashboard',versionCode=7,versionName='3.2.1')
     leaf('uses-sdk',minSdkVersion=23,targetSdkVersion=28)
     for perm in ('ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION','BLUETOOTH'):
         leaf('uses-permission',name='android.permission.'+perm)

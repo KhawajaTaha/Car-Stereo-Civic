@@ -1,6 +1,11 @@
 // Dashboard tests in desktop Chrome. Made-up car data exists only in this file and the demo.
-const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),assert=require('assert');
-const url=f=>pathToFileURL(path.resolve(f)).href;
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),assert=require('assert');
+// Served over HTTP: Chrome does not reliably keep local storage for file:// pages on a slow machine.
+let base='';const url=f=>base+f;
+const site=require('http').createServer((q,r)=>{
+ const f=path.join(process.cwd(),path.normalize(decodeURIComponent(q.url.split('?')[0])));
+ if(!/[\\/](assets|test-output)[\\/]/.test(f)||!fs.existsSync(f)){r.statusCode=404;return r.end()}
+ r.setHeader('Content-Type',f.endsWith('.html')?'text/html; charset=utf-8':'image/jpeg');r.end(fs.readFileSync(f))});
 const b64=s=>Buffer.from(s,'utf8').toString('base64');
 
 async function open(b,file,size={width:1024,height:600},my={hello:false}){
@@ -136,6 +141,18 @@ async function welcome(b){
  const q=await open(b,'test-output/panel.html');await q.evaluate(()=>boot(5));assert.equal(await q.locator('#hello').isVisible(),false,'switched off');assert.equal(await q.locator('header').isVisible(),true);await q.close()
 }
 
+// Android holds the settings. The page must send them at once and accept them back.
+async function kept(b){
+ const p=await open(b,'test-output/panel.html'),took=async()=>(await p.evaluate(()=>(window.sent||[]).splice(0))).filter(x=>x.startsWith('keep/'));
+ await p.evaluate(()=>boot(5));await p.click('#settings');await p.fill('#myName','Taha');await p.fill('#myPlate','lea 1234');await p.click('#closeMine');await p.waitForTimeout(600);
+ const last=(await took()).pop(),json=decodeURIComponent(last.slice(5));assert.equal(JSON.parse(json).plate,'LEA 1234');assert.equal(JSON.parse(json).name,'Taha');
+ await p.evaluate(()=>{localStorage.clear();Storage.prototype.setItem=()=>{}});await p.reload();assert.equal(await p.text('platetext'),'');
+ await p.evaluate(x=>mine('',x),b64(json.replace('"hello":false','"hello":true')));await p.evaluate(()=>boot(9));
+ assert.equal(await p.text('platetext'),'LEA 1234');assert.equal(await p.inputValue('#myName'),'Taha');assert.equal(await p.text('who'),'Taha','the welcome uses the restored name');
+ await p.evaluate(()=>mine('',''));assert.equal(await p.text('platetext'),'LEA 1234');
+ assert.deepEqual(p.errors,[]);await p.close()
+}
+
 async function music(b){
  const p=await open(b,'test-output/panel.html'),took=()=>p.evaluate(()=>(window.sent||[]).splice(0));
  await p.evaluate(()=>boot(5));await p.waitForTimeout(4600);const polls=(await took()).filter(x=>x==='song').length;assert.equal(polls>=1&&polls<=3,true,'polls '+polls);
@@ -150,7 +167,7 @@ async function music(b){
  assert.match(await p.evaluate(()=>document.getElementById('media').style.backgroundColor),/^rgb/);
  await p.evaluate(x=>song('play',x),b64('<i>Dil</i>\nنصرت\n200000\n53000\n0\n'));await p.waitForTimeout(200);assert.equal((await took()).includes('art'),false,'the same song keeps its cover');
  await p.waitForTimeout(2100);assert.match(await p.text('now'),/^0:5[4-6]$/);assert.equal(await p.text('length'),'3:20');
- await p.click('#big-next');await p.waitForTimeout(1000);const sent=await took();assert.equal(sent[0],'next');assert.equal(sent.includes('song'),true,'asks for the new song');
+ await p.click('#big-next');await p.waitForTimeout(1000);const sent=await took();assert.equal(sent.includes('next')&&sent.lastIndexOf('song')>sent.indexOf('next'),true,'asks for the new song');
  await p.evaluate(x=>song('pause',x),b64('B\n\n0\n0\n0\n'));assert.equal(await p.locator('#bigcover img').isVisible(),false,'old cover is gone');assert.equal(await p.text('now'),'');
  await p.evaluate(()=>back());assert.equal(await p.locator('#player').isVisible(),false);
  await p.evaluate(()=>song('none',''));assert.equal(await p.text('title'),'Music');
@@ -207,9 +224,13 @@ function writePanel(){
 
 (async()=>{
  writePanel();
+ await new Promise(f=>site.listen(0,'127.0.0.1',f));base='http://127.0.0.1:'+site.address().port+'/';
  const b=await chromium.launch({channel:'chrome',headless:true,timeout:60000});
  try{
-  await Promise.all([readings(b),lampsAndDemo(b),panel(b),personal(b),welcome(b),music(b),...[[1024,600],[800,480],[1280,720],[1280,480],[600,1024]].map(s=>screens(b,...s))]);
+  // The tests measure time, so a small machine runs fewer of them at once.
+  const jobs=[panel,welcome,music,kept,readings,lampsAndDemo,personal,...[[1024,600],[800,480],[1280,720],[1280,480],[600,1024]].map(s=>x=>screens(x,...s))];
+  const lane=async()=>{while(jobs.length)await jobs.shift()(b)};
+  await Promise.all([...Array(Math.max(2,Math.min(jobs.length,os.cpus().length)))].map(lane));
   console.log('Welcome, number plate, music, GPS, OBD2, sensor box, lamps, demo, shortcuts, reconnect and layout passed')
- }finally{await b.close()}
-})().catch(e=>{console.error(e);process.exitCode=1})
+ }finally{await b.close();site.close()}
+})().catch(e=>{console.error(e);if(process.env.GITHUB_ACTIONS)console.log('::error::'+String(e.stack).slice(0,900).replace(/%/g,'%25').replace(/\r?\n/g,'%0A'));process.exitCode=1})

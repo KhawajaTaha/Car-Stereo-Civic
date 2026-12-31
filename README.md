@@ -68,7 +68,7 @@ Ek waqt mein ek hi device chalti hai. Sensor box RPM bhi de sakta hai.
 - No internet permission, discovery or upload. The saved device address, app choices and trip totals stay in the app's private storage.
 
 - `Player` is an empty `NotificationListenerService`. Android requires one before `MediaSessionManager` reveals the current song. It never handles a notification.
-- Name, welcome text and plate live in the WebView's local storage. Nothing leaves the stereo.
+- Name, welcome text and plate are written to the app's private preferences at once, so they survive a power cut. Nothing leaves the stereo.
 
 ### EE1 format
 

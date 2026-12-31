@@ -369,10 +369,10 @@ class Phone:
         if n=='edit':return Obj('Editor',p={},r=[])
         if n=='putString':s.f['p'][a[1]]=a[2];return s
         if n=='remove':s.f['r'].append(a[1]);return s
-        if n=='apply':
+        if n in ('apply','commit'):
             self.prefs.update(s.f['p'])
             for k in s.f['r']:self.prefs.pop(k,None)
-            return
+            return 1
         if n=='getString':return self.prefs.get(a[1],a[2])
         if n=='dispatchMediaKeyEvent':self.keys.append(a[1].f['k']);return
         if n=='adjustStreamVolume':
@@ -449,7 +449,9 @@ def scenarios(d):
     p=Phone(d);p.url('eagle://say/x');p.call('onInit',-1);assert 'mute()' in p.js[-1] and not p.said
     p.url('eagle://say/y');assert p.tts==2
     Phone(d).call('onDestroy')
-    assert Phone(d).url('eagle://boot')=='window.boot && boot(500000)'
+    p=Phone(d);assert p.url('eagle://boot')=='window.boot && boot(500000)' and "mine('','')" in p.js[-2]
+    p.url('eagle://keep/%7B%22name%22%3A%22%D8%B7%D8%A7%DB%81%22%7D');assert p.prefs=={'my':'{"name":"طاہ"}'}
+    p.url('eagle://boot');assert text(p.js[-2])=='{"name":"طاہ"}'
 
     # Song names: locked until allowed, then title, artist, times and cover.
     assert "song('locked',''" in Phone(d).url('eagle://song') and "song('lockedplay',''" in Phone(d,music=1).url('eagle://song')

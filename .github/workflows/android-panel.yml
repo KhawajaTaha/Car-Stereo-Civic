@@ -92,9 +92,15 @@ jobs:
           }
           # Words on the screen, as Android itself reports them.
           words() {
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui.xml "results/$1.xml" >/dev/null 2>&1 || true
-            echo "$1: $(grep -oE '(text|content-desc)="[^"]+"' "results/$1.xml" | cut -d'"' -f2 | awk '!s[$0]++' | paste -sd'|' | cut -c1-600)" | tee -a results/words.txt
+            # The dump comes back empty while something on screen is moving, so try again.
+            for try in 1 2 3 4; do
+              rm -f "results/$1.xml"
+              adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+              adb pull /sdcard/ui.xml "results/$1.xml" >/dev/null 2>&1 || true
+              if grep -q 'Car check' "results/$1.xml" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            echo "$1: $(grep -oE '(text|content-desc)="[^"]+"' "results/$1.xml" 2>/dev/null | cut -d'"' -f2 | awk '!s[$0]++' | paste -sd'|' | cut -c1-1500)" | tee -a results/words.txt
             adb shell rm -f /sdcard/ui.xml
           }
           sleep 4
@@ -134,6 +140,12 @@ jobs:
           words named
           sleep 9
           words allowed
+          # The name must still be in Settings after the app was killed.
+          adb shell input tap 966 532
+          sleep 1
+          check kept
+          words kept
+          adb shell input keyevent 4
           adb shell input keyevent 3
           sleep 1
           adb shell am start -W -n "$APP/.Home"
@@ -150,7 +162,8 @@ jobs:
           sleep 4
           check stale
           if adb logcat -d -b crash | grep -F "$APP"; then exit 1; fi
-          grep '^named:' results/words.txt | grep -q Taha
+          grep '^kept:' results/words.txt | grep -q Taha || { echo 'The name was not kept'; exit 1; }
+          if grep '^named: .' results/words.txt | grep -qv Taha; then echo 'The welcome did not use the name'; exit 1; fi
           if grep '^allowed:' results/words.txt | grep -q 'Tap to show song names'; then echo 'Song access did not work'; exit 1; fi
           echo 'APK installation, launch, foreground and resume passed. Inspect the screenshots for UI and sensor behaviour.' >> "$GITHUB_STEP_SUMMARY"
       - name: Collect emulator diagnostics

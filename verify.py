@@ -72,7 +72,7 @@ def check_manifest(b):
                 val=uint(b,a+16)
                 attrs[strings[uint(b,a+4)]]=strings[val] if b[a+15]==3 else val
             if tag=='uses-permission':permissions.append(attrs['name'])
-            if tag=='activity':assert attrs['name']=='pk.eagle.dashboard.Home'
+            if tag=='activity':assert attrs['name']=='pk.eagle.dashboard.Home' and attrs['launchMode']==2
             if tag=='uses-sdk':assert attrs['minSdkVersion']==23
         if t==0x103:assert strings[uint(b,p+20)]==stack.pop()
         p+=length
@@ -108,7 +108,7 @@ def check_dex(b):
         while cursor<size:
             seen.add(cursor)
             opcode=codes[cursor]&255
-            if opcode in (7,10,11,12,13,14,15):width=1
+            if opcode in (7,10,11,12,13,14,15,0x11,0x21):width=1
             elif 0x6e<=opcode<=0x72 or opcode==0x74:width=3
             else:
                 assert opcode in (0x13,0x15,0x16,0x1a,0x1f,0x22,0x23,0x29,0x32,0x33,0x34,0x35,0x38,0x39,0x3a,0x46,0x4d,0x54,0x5b,0x60,0x9c,0x9e,0xd8)

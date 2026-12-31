@@ -1,15 +1,53 @@
 name: Android panel test
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
-  panel:
+  page:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Page tests in Chrome
+        run: |
+          # The panel uses Roboto Condensed, so the layout test needs it too.
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-roboto-unhinted
+          npm install --no-save playwright
+          node test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Page-screenshots
+          path: test-output/*.png
+          retention-days: 3
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compile the ESP32 sensor box
+        run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install esp32:esp32 --additional-urls "$URL"
+          arduino-cli compile --fqbn esp32:esp32:esp32 --warnings default hardware/EagleEyeBridge
+  panel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Type check and run the native code
+        run: python3 test_native.py
       - name: Verify APK and launch Android 11
         timeout-minutes: 10
         run: |
@@ -21,12 +59,17 @@ jobs:
           "$(dirname "$BUILD")/aapt" dump badging EagleEye.apk | sed -n '1,25p'
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           if [ ! -w /dev/kvm ]; then sudo chown "$(id -un)" /dev/kvm; fi
+          # avdmanager and the emulator must agree on where virtual devices live.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           IMAGE='system-images;android-30;google_apis;x86_64'
           sdkmanager --install emulator "$IMAGE" > results/sdk.txt
           echo no | avdmanager create avd --force --name panel --package "$IMAGE"
           emulator -avd panel -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -memory 2048 >results/emulator.txt 2>&1 &
-          adb wait-for-device
-          until [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; do sleep 2; done
+          EMU=$!
+          # Stop with a reason if the emulator dies, instead of waiting for the timeout.
+          until adb get-state >/dev/null 2>&1; do kill -0 "$EMU" || { cat results/emulator.txt; exit 1; }; sleep 2; done
+          until [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; do kill -0 "$EMU" || { cat results/emulator.txt; exit 1; }; sleep 2; done
           adb shell input keyevent 82
           adb shell wm size 600x1024
           adb shell wm density 160
@@ -53,7 +96,7 @@ jobs:
           adb shell screenrecord --time-limit 23 --bit-rate 2500000 /sdcard/panel.mp4 &
           RECORD=$!
           sleep 2
-          for step in '240 424 signals' '838 505 demo' '571 40 beam' '484 40 hazards' '867 543 exit' '679 538 night'; do
+          for step in '820 33 setup' '932 497 demo' '623 187 beam' '512 174 hazards' '920 543 exit' '943 33 night' '866 535 apps'; do
             read -r x y name <<< "$step"
             adb shell input tap "$x" "$y"
             sleep 1.5

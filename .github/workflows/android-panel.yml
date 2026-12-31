@@ -57,6 +57,7 @@ jobs:
           BUILD=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$BUILD" verify --verbose EagleEye.apk
           "$(dirname "$BUILD")/aapt" dump badging EagleEye.apk | sed -n '1,25p'
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH" # later steps need adb too
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           if [ ! -w /dev/kvm ]; then sudo chown "$(id -un)" /dev/kvm; fi
           # avdmanager and the emulator must agree on where virtual devices live.
@@ -83,20 +84,28 @@ jobs:
           adb logcat -c
           adb install -r EagleEye.apk
           adb shell am start -W -n "$APP/.Home"
-          sleep 7
           check() {
             adb exec-out screencap -p > "results/$1.png"
             adb shell dumpsys window | grep mCurrentFocus | tee -a results/focus.txt | grep -F "$APP"
             adb shell pidof "$APP"
             echo "Captured $1"
           }
+          # Words on the screen, as Android itself reports them.
+          words() {
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml "results/$1.xml" >/dev/null 2>&1 || true
+            echo "$1: $(grep -oE '(text|content-desc)="[^"]+"' "results/$1.xml" | cut -d'"' -f2 | awk '!s[$0]++' | paste -sd'|' | cut -c1-600)" | tee -a results/words.txt
+            adb shell rm -f /sdcard/ui.xml
+          }
+          sleep 4
+          check welcome
+          sleep 10
           check start
-          adb shell uiautomator dump /sdcard/ui.xml || true
-          adb pull /sdcard/ui.xml results/start.xml || true
+          words start
           adb shell screenrecord --time-limit 23 --bit-rate 2500000 /sdcard/panel.mp4 &
           RECORD=$!
           sleep 2
-          for step in '820 33 setup' '932 497 demo' '623 187 beam' '512 174 hazards' '920 543 exit' '943 33 night' '866 535 apps'; do
+          for step in '820 33 setup' '932 497 demo' '621 186 beam' '512 173 hazards' '920 543 exit' '943 33 night' '943 33 day' '878 532 apps'; do
             read -r x y name <<< "$step"
             adb shell input tap "$x" "$y"
             sleep 1.5
@@ -104,6 +113,27 @@ jobs:
           done
           wait "$RECORD" || true
           adb pull /sdcard/panel.mp4 results/panel.mp4 || true
+          adb shell input keyevent 4
+          sleep 1
+          # Type a name, restart the app, and expect the welcome to use it.
+          adb shell input tap 966 532
+          sleep 1
+          words settings
+          adb shell input tap 330 125
+          sleep 2
+          adb shell input text Taha
+          sleep 1
+          check typing
+          adb shell input keyevent 4
+          sleep 1
+          adb shell am force-stop "$APP"
+          adb shell cmd notification allow_listener "$APP/$APP.Player"
+          adb shell am start -W -n "$APP/.Home"
+          sleep 4
+          check named
+          words named
+          sleep 9
+          words allowed
           adb shell input keyevent 3
           sleep 1
           adb shell am start -W -n "$APP/.Home"
@@ -120,6 +150,8 @@ jobs:
           sleep 4
           check stale
           if adb logcat -d -b crash | grep -F "$APP"; then exit 1; fi
+          grep '^named:' results/words.txt | grep -q Taha
+          if grep '^allowed:' results/words.txt | grep -q 'Tap to show song names'; then echo 'Song access did not work'; exit 1; fi
           echo 'APK installation, launch, foreground and resume passed. Inspect the screenshots for UI and sensor behaviour.' >> "$GITHUB_STEP_SUMMARY"
       - name: Collect emulator diagnostics
         if: always()
@@ -129,6 +161,9 @@ jobs:
           tail -40 results/crash.txt || true
           timeout 10 adb logcat -d | grep -E 'chromium|pk.eagle.dashboard|AndroidRuntime|WebViewFactory' | tail -120 > results/runtime.txt || true
           tail -12 results/emulator.txt || true
+          # Readable from the run page without downloading anything.
+          echo "::notice title=Words on screen::$(sed 's/%/%25/g' results/words.txt 2>/dev/null | sed ':a;N;$!ba;s/\n/%0A/g')"
+          echo "::notice title=App log::$(tail -15 results/runtime.txt 2>/dev/null | cut -c1-300 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
           adb emu kill || true
       - uses: actions/upload-artifact@v4
         if: always()

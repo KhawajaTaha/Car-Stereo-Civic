@@ -73,6 +73,7 @@ def check_manifest(b):
                 attrs[strings[uint(b,a+4)]]=strings[val] if b[a+15]==3 else val
             if tag=='uses-permission':permissions.append(attrs['name'])
             if tag=='activity':assert attrs['name']=='pk.eagle.dashboard.Home' and attrs['launchMode']==2
+            if tag=='service':assert (attrs['name'],attrs['permission'])==('pk.eagle.dashboard.Player','android.permission.BIND_NOTIFICATION_LISTENER_SERVICE')
             if tag=='uses-sdk':assert attrs['minSdkVersion']==23
         if t==0x103:assert strings[uint(b,p+20)]==stack.pop()
         p+=length

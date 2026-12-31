@@ -1,8 +1,10 @@
-# Eagle Eye 3.1, Civic 2005
+# Eagle Eye 3.2, Civic 2005
 
-Android stereo ke liye home screen: speed, RPM, gaari ki lights, trip, music controls aur apps.
+Android stereo ke liye home screen: welcome screen, apni number plate, speed, RPM, gaari ki lights, trip, music player aur apps.
 
 ![Dashboard, demo values](Preview.png)
+
+![Welcome screen](Welcome.png)
 
 Tasveer mein **demo values** hain. App khulne par koi nakli number nahi dikhati. Dash (–) ka matlab hai data nahi mila.
 
@@ -27,6 +29,22 @@ Tasveer mein **demo values** hain. App khulne par koi nakli number nahi dikhati.
 
 App sirf parhti hai. Gaari ki koi light ya switch control nahi karti. Asal speedometer aur warning lights hi par bharosa karein.
 
+### Settings: naam, welcome aur number plate
+
+**Settings** dabayein. Jo likhein wo foran save ho jata hai aur sirf isi stereo mein rehta hai.
+
+- **Your name** aur **Welcome to:** startup par "Welcome to ..." ke sath aata hai.
+- **Message:** khali chhorein to "Please fasten your seatbelt" aata hai.
+- **Number plate:** gaari ki tasveer par lag jati hai. Rang safed, peela ya kala.
+- **Voice:** welcome aur message bol kar sunata hai. Is ke liye stereo mein voice engine chahiye (Speech Services by Google). Na ho to sirf ghanti bajti hai.
+- **Play:** welcome screen abhi dekhne ke liye.
+
+Welcome stereo start hone par ya lambi der baad jaagne par aata hai. Maps se wapas aane par nahi aata. Screen dabane se ya gaari chalne se band ho jata hai. App ko nahi pata ke belt lagi hai ya nahi, ye sirf yaad dilata hai.
+
+### Music player
+
+Gaane ka naam aur cover dikhane ke liye music card dabayein, phir **Allow**, aur Notification access mein Eagle Eye ko on karein. Android isi ijazat se gaane ka naam deta hai. App aap ke messages nahi parhti. Kuch kam RAM wale stereo ye ijazat nahi dete. Wahan play, next aur volume phir bhi kaam karte hain.
+
 ### Car check
 
 Upar **Car check** dabayein. Har feature ke sath likha hota hai ke wo chal raha hai ya us ke liye kya chahiye. Hara nishan matlab data waqai aa raha hai. Trip bhi yahin se reset hoti hai.
@@ -48,6 +66,9 @@ Ek waqt mein ek hi device chalti hai. Sensor box RPM bhi de sakta hai.
 - Setup and demo lock at 5 km/h and above. The lock ends one minute after speed readings stop.
 - Trip is speed multiplied by time, counted from 3 km/h. Only total distance and total time are saved, never a position.
 - No internet permission, discovery or upload. The saved device address, app choices and trip totals stay in the app's private storage.
+
+- `Player` is an empty `NotificationListenerService`. Android requires one before `MediaSessionManager` reveals the current song. It never handles a notification.
+- Name, welcome text and plate live in the WebView's local storage. Nothing leaves the stereo.
 
 ### EE1 format
 

@@ -46,15 +46,35 @@ header{height:11%;flex:none;display:flex;align-items:center;justify-content:spac
 .low .dip,.high .dip,.high .main,.left .amberL,.right .amberR{display:block}
 .dark .pulse{opacity:.12}
 
-nav{height:19%;flex:none;display:flex;align-items:stretch;padding:0 1.4% 1.4%}
-#media{display:flex;width:41%;background:#15191d;border-radius:2vmin;margin-right:1.4%}
-#media button{flex:1;border-radius:2vmin}
-#media #play{flex:1.25}
-#media #play svg{width:7.6vmin;height:7.6vmin;fill:currentColor;stroke-width:1}
+nav{height:20%;flex:none;display:flex;align-items:stretch;padding:0 1.4% 1.4%}
+#media{display:flex;width:46%;background:#15191d;border-radius:2vmin;margin-right:1.2%;overflow:hidden;transition:background-color .6s}
+#cover{flex:none;width:17.6vmin;position:relative;background:#262c32;overflow:hidden}
+#cover img,#bigcover img{display:none;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+#cover.has img,#bigcover.has img{display:block}
+.has .bars{display:none}
+.bars{display:flex;align-items:flex-end;height:6.4vmin}
+.bars i{width:1.1vmin;height:100%;margin:0 .45vmin;background:#8a939c;transform:scaleY(.18);transform-origin:bottom}
+.playing .bars i{background:#f4f1e8;animation:beat .9s ease-in-out infinite alternate}
+.playing .bars i:nth-child(2){animation-duration:.62s}
+.playing .bars i:nth-child(3){animation-duration:1.08s}
+.playing .bars i:nth-child(4){animation-duration:.74s}
+@keyframes beat{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+#deck{flex:1;min-width:0;display:flex;flex-direction:column}
+#song{display:block;flex:none;height:6.8vmin;line-height:7.4vmin;padding:0 2vmin;text-align:left;font-size:3.1vmin;color:#c3cad0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#song b{font-size:3.6vmin;font-weight:600;color:#f4f1e8;margin-right:1.4vmin}
+.line{height:.7vmin;background:rgba(244,241,232,.18);border-radius:.4vmin;flex:none;overflow:hidden}
+.line i{display:block;height:100%;width:0;background:#f4f1e8}
+#deck .line{margin:0 2vmin}
+.keys{display:flex;flex:1;min-height:0}
+.keys button{flex:1;border-radius:2vmin}
+.keys .play{flex:1.2}
+.keys .play svg{width:7.4vmin;height:7.4vmin;fill:currentColor;stroke-width:1}
+.pauseicon,.playing .playicon{display:none}
+.playing .pauseicon{display:inline}
 #dock{display:flex;flex:1}
 #dock button{flex:1;flex-direction:column;font-size:3vmin;border-radius:2vmin}
 #dock svg{margin-bottom:1.1vmin}
-nav button:active,#tools button:active{background:#2b3239}
+nav button:active,#tools button:active,#player .keys button:active{background:rgba(244,241,232,.16)}
 
 #testbar{display:none;height:19%;flex:none;align-items:center;justify-content:space-between;padding:0 3%;background:#f4f1e8;color:#101316;font-size:3.4vmin}
 #testbar input{width:44%;height:11vmin;accent-color:#101316}
@@ -92,14 +112,68 @@ nav button:active,#tools button:active{background:#2b3239}
 #list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #list small{display:block;font-size:2.7vmin;color:#a9b1b9}
 
+/* Settings */
+label.choice{cursor:default}
+label.choice b{margin:0;flex:none;width:36%}
+input[type=text]{flex:1;min-width:0;width:50%;height:10vmin;border:.35vmin solid #39424a;border-radius:1.4vmin;background:#1a1f24;color:#f4f1e8;font:inherit;font-size:3.8vmin;padding:0 2.4vmin;-webkit-user-select:text;user-select:text;outline:0}
+input[type=text]:focus{border-color:#f4f1e8}
+input::placeholder{color:#8a939c}
+#mine .body{flex:1;overflow-y:auto;min-height:0;display:flex;padding-top:1.4vmin}
+.col #tones{padding:0 1vmin 0 0}
+#bigplate{height:17vmin;width:52vmin;margin:3vmin auto 0;border-radius:1.8vmin;border:.6vmin solid #39424a;font-size:11vmin;line-height:16vmin;font-weight:700;text-align:center;letter-spacing:.4vmin;white-space:nowrap;overflow:hidden}
+.top .key+.key{margin-left:1.6vmin}
+.top>div{display:flex}
+#chooser .top>div{display:block}
+#myPlate{text-transform:uppercase;font-weight:600;letter-spacing:.3vmin}
+#tones{display:flex}
+#tones button{width:13vmin;height:9vmin;margin-left:1.6vmin;border-radius:1.2vmin;border:.35vmin solid #39424a;font-size:3vmin;font-weight:600}
+#tones .on{box-shadow:0 0 0 .5vmin #0d1013,0 0 0 1vmin #f4f1e8}
+.tone-white{background:#e4e5e0;color:#14171a}.tone-yellow{background:#eebc1d;color:#14171a}.tone-black{background:#14171a;color:#f4f1e8}
+.switch[aria-pressed=true]{background:#f4f1e8;color:#101316}
+
+/* Music player */
+#player .body{flex:1;min-height:0;display:flex;align-items:center;padding-bottom:4%}
+#bigcover{flex:none;width:58vmin;height:58vmin;border-radius:2vmin;background:#1a1f24;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-right:5%}
+#bigcover .bars{height:24vmin}
+#bigcover .bars i{width:4vmin;margin:0 1.4vmin}
+#player .side{flex:1;min-width:0}
+#bigtitle{font-size:7.4vmin;line-height:1.12;font-weight:600;max-height:2.24em;overflow:hidden}
+#bigartist{font-size:4.4vmin;color:#c3cad0;margin:1vmin 0 3.4vmin;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#times{display:flex;justify-content:space-between;font-size:3vmin;color:#a9b1b9;margin-top:1vmin;height:4vmin}
+#player .keys{height:17vmin;flex:none;margin:1vmin 0 2vmin}
+#player .keys svg{width:8vmin;height:8vmin}
+#player .keys .play{background:#f4f1e8;color:#101316;border-radius:50%;flex:none;width:17vmin}
+#player .keys .play svg{width:9vmin;height:9vmin}
+#allow{display:none;font-size:3.1vmin;line-height:1.35;color:#b9c1c8}
+.locked #allow{display:flex;align-items:center;justify-content:space-between}
+.locked #allow .key{flex:none;margin-left:3vmin}
+.locked .timing{visibility:hidden;height:0;overflow:hidden}
+
+/* Welcome: only the car is on screen. Then the dashboard appears around it. */
+header,nav,#scene>svg>*{transition:opacity .7s}
+#scene>svg{transition:transform 1.1s cubic-bezier(.3,0,.2,1);transform-origin:50% 100%}
+.hello header,.hello nav,.hello #scene>svg>*:not(#photo),.wait main{opacity:0}
+.hello #scene>svg{transform:translateY(9vmin) scale(1.2)}
+.hello #photo{animation:rise 1.3s ease-out}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.blip .amberL,.blip .amberR,.lit .dip{display:block}
+#hello{display:none;position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:4.5vmin 5%}
+.hello #hello{display:flex}
+#hello>div{animation:rise .9s .7s ease-out both}
+#who{font-size:5.4vmin;color:#c3cad0;min-height:6.4vmin}
+#where{font-size:11.5vmin;line-height:1.1;font-weight:600;white-space:nowrap}
+#belt{display:flex;align-items:center;font-size:5vmin;background:#f4f1e8;color:#101316;border-radius:1.6vmin;padding:2vmin 4vmin}
+#belt svg{width:7.4vmin;height:7.4vmin;margin-right:2.4vmin;stroke:#c8201b;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(prefers-reduced-motion:reduce){header,nav,#scene>svg,#scene>svg>*{transition:none}.hello #photo,#hello>div,.playing .bars i{animation:none}.playing .bars i{transform:scaleY(.7)}}
+
 #notice{position:absolute;left:12%;right:12%;bottom:23%;padding:2.6vmin 4vmin;background:#f4f1e8;color:#101316;border-radius:1.6vmin;text-align:center;font-size:3.6vmin;display:none;z-index:5}
 #shade{display:none;position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5);pointer-events:none;z-index:6}
 .night #shade{display:block}
 
 @media(orientation:portrait){
- header{height:13%;flex-wrap:wrap;padding-top:1%}#tools,#time{height:50%;align-items:center}#info{order:3;flex:none;width:100%;height:50%}nav{height:24%;flex-direction:column}
- #setup .body{display:block}.col{width:100%}.col:first-child{padding:0 0 4vmin}
- #media{width:100%;height:42%;margin:0 0 1.4%}#dock{height:56%}#testbar{height:14%}.top{height:10%}
+ header{height:13%;flex-wrap:wrap;padding-top:1%}#tools,#time{height:50%;align-items:center}#info{order:3;flex:none;width:100%;height:50%}nav{height:26%;flex-direction:column}
+ #setup .body,#mine .body{display:block}#player .body{flex-direction:column;justify-content:center}#bigcover{margin:0 0 4vmin}#player .side{flex:none;width:100%}#where{font-size:9.4vmin}.col{width:100%}.col:first-child{padding:0 0 4vmin}
+ #media{width:100%;height:48%;margin:0 0 1.4%}#dock{height:50%}#testbar{height:14%}.top{height:10%}
  #list button{width:48.8%}
 }
 </style>
@@ -123,6 +197,7 @@ nav button:active,#tools button:active{background:#2b3239}
 <radialGradient id="beam"><stop stop-color="#fff"/><stop offset=".18" stop-color="#fff6dc" stop-opacity=".95"/><stop offset=".45" stop-color="#ffe9b0" stop-opacity=".28"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
 <radialGradient id="blue"><stop stop-color="#fff"/><stop offset=".2" stop-color="#d6eaff" stop-opacity=".95"/><stop offset=".5" stop-color="#5aa7ff" stop-opacity=".3"/><stop offset="1" stop-color="#5aa7ff" stop-opacity="0"/></radialGradient>
 <radialGradient id="amber"><stop stop-color="#fff3cf"/><stop offset=".25" stop-color="#ffab1a" stop-opacity=".95"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+<linearGradient id="plateshade" x2="0" y2="1"><stop stop-opacity=".34"/><stop offset=".35" stop-opacity=".06"/><stop offset="1" stop-opacity=".22"/></linearGradient>
 <linearGradient id="fadeL"><stop stop-color="#040506"/><stop offset="1" stop-color="#040506" stop-opacity="0"/></linearGradient>
 <linearGradient id="fadeR"><stop stop-color="#040506" stop-opacity="0"/><stop offset="1" stop-color="#040506"/></linearGradient>
 <linearGradient id="fadeT" x2="0" y2="1"><stop stop-color="#040506"/><stop offset="1" stop-color="#040506" stop-opacity="0"/></linearGradient>
@@ -132,6 +207,7 @@ nav button:active,#tools button:active{background:#2b3239}
 <image id="civic" width="960" height="640"/>
 <rect width="190" height="640" fill="url(#fadeL)" opacity=".9"/><rect x="800" width="161" height="640" fill="url(#fadeR)"/>
 <rect width="960" height="110" fill="url(#fadeT)"/><rect y="530" width="960" height="111" fill="url(#fadeB)"/>
+<g id="plate" transform="rotate(1.2 209 427)" display="none"><rect id="plateback" x="162" y="402" width="94" height="50" rx="4"/><text id="platetext" x="209" y="439" font-size="35" font-weight="700"></text><rect x="162" y="402" width="94" height="50" rx="4" fill="url(#plateshade)" stroke="#0a0b0c" stroke-width="1.500"/></g>
 <g class="glow dip"><circle cx="94" cy="345" r="80" fill="url(#beam)"/><circle cx="415" cy="346" r="92" fill="url(#beam)"/><ellipse cx="90" cy="590" rx="90" ry="34" fill="url(#beam)" opacity=".35"/><ellipse cx="400" cy="600" rx="120" ry="34" fill="url(#beam)" opacity=".35"/></g>
 <g class="glow main"><circle cx="94" cy="345" r="150" fill="url(#blue)"/><circle cx="415" cy="346" r="170" fill="url(#blue)"/></g>
 <!-- The car faces the viewer, so its own left side is on the right of the photo. -->
@@ -162,11 +238,12 @@ nav button:active,#tools button:active{background:#2b3239}
 </div>
 <nav>
 <div id="media">
-<button id="voldown" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM17 12h5"/></svg></button>
-<button id="prev" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7ZM5 5v14"/></svg></button>
-<button id="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="M3 5v14l10-7ZM16 5v14M20.500 5v14" stroke-width="2.600"/></svg></button>
-<button id="next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7ZM19 5v14"/></svg></button>
-<button id="volup" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM17 12h5m-2.500-2.500v5"/></svg></button>
+<button id="cover" aria-label="Open music player"><span class="bars"><i></i><i></i><i></i><i></i></span><img alt=""></button>
+<div id="deck">
+<button id="song"><b id="title"></b><span id="artist"></span></button>
+<div class="line"><i id="played"></i></div>
+<div class="keys"><button id="voldown" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM17 12h5"/></svg></button><button id="prev" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7ZM5 5v14"/></svg></button><button id="play" class="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path class="playicon" d="M6 4v16l14-8Z"/><path class="pauseicon" d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg></button><button id="next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7ZM19 5v14"/></svg></button><button id="volup" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM17 12h5m-2.500-2.500v5"/></svg></button></div>
+</div>
 </div>
 <div id="dock">
 <button id="maps"><svg viewBox="0 0 24 24"><path d="M12 2 4 21l8-4 8 4Z"/></svg>Maps</button>
@@ -198,6 +275,37 @@ nav button:active,#tools button:active{background:#2b3239}
 </div>
 </div>
 </div>
+<div id="mine" class="sheet" role="dialog" aria-label="Settings">
+<div class="top"><h2>Settings</h2><div><button class="key" id="android">Android settings</button><button class="key first" id="closeMine">Done</button></div></div>
+<div class="body">
+<div class="col">
+<label class="choice"><b>Your name</b><input type="text" id="myName" maxlength="20" placeholder="Ahmed" autocomplete="off"></label>
+<label class="choice"><b>Welcome to</b><input type="text" id="myTo" maxlength="26" placeholder="Eagle Eye" autocomplete="off"></label>
+<label class="choice"><b>Message</b><input type="text" id="mySay" maxlength="48" placeholder="Please fasten your seatbelt" autocomplete="off"></label>
+<label class="choice"><b>Number plate</b><input type="text" id="myPlate" maxlength="10" placeholder="ABC 123" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<div id="bigplate"></div>
+</div>
+<div class="col">
+<div class="choice"><div><b>Plate colour</b></div><div id="tones"><button class="tone-white" data-tone="white">White</button><button class="tone-yellow" data-tone="yellow">Yellow</button><button class="tone-black" data-tone="black">Black</button></div></div>
+<div class="choice"><div><b>Welcome screen</b><p>Shows when the stereo starts.</p></div><button class="key switch" id="myHello"></button></div>
+<div class="choice"><div><b>Voice</b><p>Says the welcome and the message aloud.</p></div><button class="key switch" id="myVoice"></button></div>
+<div class="choice"><div><b>Try it</b><p>Plays the welcome screen now.</p></div><button class="key" id="tryHello">Play</button></div>
+</div>
+</div>
+</div>
+<div id="player" class="sheet" role="dialog" aria-label="Music player">
+<div class="top"><h2>Music</h2><div><button class="key" id="musicApp">Music app</button><button class="key" id="closePlayer">Close</button></div></div>
+<div class="body">
+<div id="bigcover"><span class="bars"><i></i><i></i><i></i><i></i></span><img alt=""></div>
+<div class="side">
+<div id="bigtitle"></div><div id="bigartist"></div>
+<div class="timing"><div class="line"><i id="bigplayed"></i></div><div id="times"><span id="now"></span><span id="length"></span></div></div>
+<div class="keys"><button id="big-voldown" aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM17 12h5"/></svg></button><button id="big-prev" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7ZM5 5v14"/></svg></button><button id="big-play" class="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path class="playicon" d="M6 4v16l14-8Z"/><path class="pauseicon" d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg></button><button id="big-next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7ZM19 5v14"/></svg></button><button id="big-volup" aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM17 12h5m-2.500-2.500v5"/></svg></button></div>
+<div id="allow"><span>To show song names, turn on Eagle Eye under Notification access. It reads the song only, not your messages.</span><button class="key" id="access">Allow</button></div>
+</div>
+</div>
+</div>
+<div id="hello" role="dialog" aria-label="Welcome"><div><div id="who"></div><div id="where"></div></div><div id="belt"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="2.500"/><path d="M5 21v-6a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v6M8 10.500 18 21M5 18h14"/></svg><span id="saying"></span></div></div>
 <div id="chooser" class="sheet" role="dialog" aria-label="Choose">
 <div class="top"><div><h2 id="chooserTitle"></h2><p id="chooserHelp"></p></div><button class="key" id="closeChooser">Close</button></div>
 <div id="list"></div>
@@ -291,7 +399,69 @@ function action(id){
  queue.push(id);if(!sending)pump()
 }
 window.failed=function(){notice('This stereo did not allow that.')};
-['apps','settings','voldown','prev','play','next','volup'].forEach(function(id){el(id).onclick=function(){action(id)}});
+el('apps').onclick=function(){action('apps')};
+el('android').onclick=function(){leaving();action('settings')};
+function leaving(){keep('away','1')}
+function keep(key,value){try{localStorage.setItem(key,value)}catch(e){}}
+function saved(key){try{return localStorage.getItem(key)}catch(e){return null}}
+
+/* Music. Android tells us the song only after the user allows it. Until then the
+   buttons work and the bars still show whether something is playing. */
+var tune={state:'none',title:'',artist:'',length:0,at:0,since:0};
+function minutes(ms){var t=Math.floor(ms/1000);return Math.floor(t/60)+':'+pad(t%60)}
+function progress(){
+ var ms=tune.at+(tune.state==='play'?Date.now()-tune.since:0),known=tune.length>0;
+ ms=Math.max(0,Math.min(ms,tune.length));
+ el('played').style.width=el('bigplayed').style.width=known?(100*ms/tune.length).toFixed(1)+'%':'0';
+ el('now').textContent=known?minutes(ms):'';el('length').textContent=known?minutes(tune.length):''
+}
+function cover(src){
+ ['cover','bigcover'].forEach(function(id){
+  var img=el(id).querySelector('img');
+  if(src)img.src=src;else img.removeAttribute('src');
+  el(id).className=src?'has':''
+ });
+ if(!src)el('media').style.backgroundColor=''
+}
+/* The card takes a dark shade of the cover's average colour. */
+el('cover').querySelector('img').onload=function(){
+ try{
+  var c=document.createElement('canvas');c.width=c.height=1;
+  var x=c.getContext('2d');x.drawImage(this,0,0,1,1);
+  var p=x.getImageData(0,0,1,1).data,k=62/Math.max(62,p[0],p[1],p[2]);
+  el('media').style.backgroundColor='rgb('+[p[0],p[1],p[2]].map(function(v){return Math.round(v*k)}).join(',')+')'
+ }catch(e){}
+};
+function showTune(t){
+ var fresh=t.title!==tune.title||t.artist!==tune.artist,locked=t.state.indexOf('locked')===0,on=t.state==='play'||t.state==='lockedplay';
+ tune=t;
+ el('media').className=(on?'playing':'');
+ el('player').className=el('player').className.replace(/ playing| locked/g,'')+(on?' playing':'')+(locked?' locked':'');
+ el('title').textContent=t.title||(on?'Music playing':'Music');
+ el('artist').textContent=t.title?t.artist:locked?'Tap to show song names':'';
+ el('bigtitle').textContent=t.title||(on?'Music playing':'Nothing is playing');
+ el('bigartist').textContent=t.title?t.artist:'';
+ progress();
+ return fresh
+}
+window.song=function(state,b64){
+ if(preview)return;
+ var f=b64?decode(b64).split('\n'):[],t={state:state,title:f[0]||'',artist:f[1]||'',length:+f[2]||0,at:(+f[3]||0)+(state==='play'?+f[4]||0:0),since:Date.now()};
+ if(showTune(t)){cover('');if(t.title&&nativeApp)action('art')}
+};
+window.art=function(b64){if(!preview)cover(b64&&tune.title?'data:image/jpeg;base64,'+b64:'')};
+function askSong(){if(nativeApp&&!preview&&!document.hidden&&queue.indexOf('song')<0)action('song')}
+setInterval(function(){if(tune.state==='play')progress()},1000);
+setInterval(askSong,3000);
+['','big-'].forEach(function(set){
+ ['voldown','prev','play','next','volup'].forEach(function(id){el(set+id).onclick=function(){action(id);if(id.indexOf('vol'))setTimeout(askSong,700)}})
+});
+el('cover').onclick=el('song').onclick=function(){el('player').className+=' open'};
+function closePlayer(){el('player').className=el('player').className.replace(/ open/g,'')}
+el('closePlayer').onclick=closePlayer;
+el('musicApp').onclick=function(){closePlayer();leaving();action('music')};
+el('access').onclick=function(){leaving();action('access')};
+
 /* Tap opens the saved app. Hold to choose a different one. */
 ['maps','music','radio','phone'].forEach(function(id){
  var timer,held=false,touch=false,b=el(id);
@@ -301,7 +471,7 @@ window.failed=function(){notice('This stereo did not allow that.')};
  b.addEventListener('touchstart',function(){touch=true;begin()});b.addEventListener('mousedown',function(){if(!touch)begin()});
  ['touchend','touchmove','touchcancel','mouseup','mouseleave'].forEach(function(e){b.addEventListener(e,stop)});
  b.oncontextmenu=function(e){e.preventDefault()};
- b.onclick=function(){if(!held)action(id);held=false}
+ b.onclick=function(){if(!held){leaving();action(id)}held=false}
 });
 
 /* Lists sent by Android: installed apps or paired Bluetooth devices. */
@@ -316,7 +486,7 @@ function choose(title,help,lines,command){
   mark.textContent=row.text[0].charAt(0).toUpperCase();name.textContent=row.text[0];
   if(row.text[1]){var s=document.createElement('small');s.textContent=row.text[1];name.appendChild(s)}
   b.appendChild(mark);b.appendChild(name);
-  b.onclick=function(){el('chooser').className='sheet';action(command+row.i)};
+  b.onclick=function(){el('chooser').className='sheet';if(command==='launch/')leaving();action(command+row.i)};
   list.appendChild(b)
  });
  el('chooser').className='sheet open'
@@ -332,7 +502,10 @@ window.deviceList=function(mode,b64){
 };
 el('closeChooser').onclick=function(){el('chooser').className='sheet';if(!source&&!linking)resetData()};
 window.back=function(){
- if(el('chooser').className!=='sheet')el('closeChooser').onclick();
+ if(root.className)endHello();
+ else if(el('chooser').className!=='sheet')el('closeChooser').onclick();
+ else if(/ open/.test(el('player').className))closePlayer();
+ else if(el('mine').className!=='sheet')closeMine();
  else if(preview)endDemo();
  else closeSetup()
 };
@@ -351,7 +524,7 @@ function showSpeed(){
  /* A parked GPS wanders by 1 or 2 km/h, so only 5 and above counts as driving.
     If the signal then disappears, the setup lock ends after a minute. */
  clearTimeout(movingTimer);moving=v>=5;
- if(moving){movingTimer=setTimeout(function(){moving=false},60000);endDemo();closeSetup()}
+ if(moving){movingTimer=setTimeout(function(){moving=false},60000);endDemo();closeSetup();closeMine();endHello()}
 }
 /* Trip: speed multiplied by time. Only the two totals are saved, never a position. */
 var trip={km:0,s:0},tripSaved=0,lastV=null,lastT=0;
@@ -449,7 +622,7 @@ function openSetup(){
 el('car').onclick=openSetup;tap('tach',openSetup);el('closeSetup').onclick=closeSetup;
 function endDemo(){
  if(!preview)return;
- clearTimeout(stopTest);preview=false;stage.className='';lastHeard=Date.now();resetData();resume()
+ clearTimeout(stopTest);preview=false;cover('');showTune({state:'none',title:'',artist:'',length:0,at:0,since:0});askSong();stage.className='';lastHeard=Date.now();resetData();resume()
 }
 function drop(){source='';linking=false;lastStamp=0;clearTimeout(connectTimer);clearTimeout(retryTimer)}
 el('disconnect').onclick=function(){
@@ -459,6 +632,7 @@ el('disconnect').onclick=function(){
 el('demo').onclick=function(){
  if(moving)return;
  closeSetup();clearTimeout(retryTimer);resetData('Demo');preview=true;stage.className='testing';
+ cover('');showTune({state:'play',title:'Demo song',artist:'Demo artist',length:214000,at:61000,since:Date.now()});
  el('demoRpm').value=2400;rpm(2400);readout('temp','88°C');readout('volt','13.9 V');
  lights({left:true,low:true,hazard:false,high:false,right:false});
  stopTest=setTimeout(endDemo,30000)
@@ -491,7 +665,7 @@ function resume(){if(nativeApp&&!preview&&!source&&!linking&&!document.hidden){l
 function giveUp(){clearTimeout(connectTimer);connectTimer=setTimeout(function(){drop();resetData('Reconnecting');resume()},30000)}
 function retry(ms){clearTimeout(retryTimer);retryTimer=setTimeout(resume,ms)}
 window.resumed=function(){drop();if(!preview){resetData();retry(300)}};
-if(nativeApp){setTimeout(resume,900);action('track')}
+if(nativeApp){setTimeout(resume,900);action('boot');action('track')}
 setInterval(function(){
  if(source&&!preview&&Date.now()-lastHeard>20000){drop();resetData('Reconnecting');resume()}
 },5000);
@@ -546,15 +720,118 @@ window.vehicleEvent=function(mode,encoded,stamp){
  if(f.temp!==undefined){readout('temp',f.temp+'°C');hold('temp',15000,clearTemp)}
  if(f.volt!==undefined){readout('volt',f.volt.toFixed(1)+' V');hold('volt',15000,clearVolt)}
 };
-resetData();
+resetData();showTune(tune);setTimeout(askSong,1200);
 /* Like the needles at ignition: both wings fill and empty once. The numbers stay blank. */
-if(!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches){
- aim('speed',1);aim('revs',1);
+function sweep(){
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(el('speed').textContent==='–')aim('speed',1);
+ if(el('rpm').textContent==='–')aim('revs',1);
  setTimeout(function(){if(el('speed').textContent==='–')aim('speed',0);if(el('rpm').textContent==='–')aim('revs',0)},650)
 }
+
+/* Settings: name, welcome text, number plate. Kept on this stereo only. */
+var root=document.documentElement,my={name:'',to:'',say:'',plate:'',tone:'white',hello:true,voice:true};
+try{var had=JSON.parse(saved('my'))||{};for(var key in my)if(typeof had[key]===typeof my[key])my[key]=had[key]}catch(e){}
+var PLATES={white:['#d9dbd6','#14171a'],yellow:['#e2b21c','#14171a'],black:['#1a1d20','#e8e9e4']};
+if(!PLATES[my.tone])my.tone='white';
+function cleanPlate(t){return t.toUpperCase().replace(/[^A-Z0-9 -]/g,'').replace(/\s+/g,' ').replace(/^ /,'').slice(0,10)}
+function showMine(){
+ var plate=cleanPlate(my.plate).trim(),t=el('platetext'),paint=PLATES[my.tone];
+ if(plate)el('plate').removeAttribute('display');else el('plate').setAttribute('display','none');
+ el('plateback').setAttribute('fill',paint[0]);t.setAttribute('fill',paint[1]);
+ t.textContent=plate;t.removeAttribute('textLength');
+ if(plate&&t.getComputedTextLength()>84){t.setAttribute('textLength',84);t.setAttribute('lengthAdjust','spacingAndGlyphs')}
+ el('bigplate').textContent=plate||'ABC 123';el('bigplate').className='tone-'+my.tone;el('bigplate').style.opacity=plate?1:.35;
+ el('bigplate').style.fontSize=plate.length>8?'8.6vmin':'';
+ each(el('tones').children,function(b){b.className='tone-'+b.getAttribute('data-tone')+(b.getAttribute('data-tone')===my.tone?' on':'')});
+ [['myHello',my.hello],['myVoice',my.voice]].forEach(function(x){el(x[0]).textContent=x[1]?'On':'Off';el(x[0]).setAttribute('aria-pressed',x[1])});
+}
+function saveMine(){keep('my',JSON.stringify(my));showMine()}
+[['myName','name'],['myTo','to'],['mySay','say'],['myPlate','plate']].forEach(function(x){
+ var box=el(x[0]);box.value=my[x[1]];
+ box.oninput=function(){my[x[1]]=x[1]==='plate'?cleanPlate(box.value):box.value;saveMine()};
+ box.onchange=function(){box.value=my[x[1]]};
+ box.onkeydown=function(e){if(e.keyCode===13)box.blur()}
+});
+each(el('tones').children,function(b){b.onclick=function(){my.tone=b.getAttribute('data-tone');saveMine()}});
+el('myHello').onclick=function(){my.hello=!my.hello;saveMine()};
+el('myVoice').onclick=function(){my.voice=!my.voice;saveMine()};
+showMine();
+function closeMine(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();el('mine').className='sheet'}
+el('settings').onclick=function(){
+ if(moving)return notice('Park first, then change settings.');
+ if(!preview)el('mine').className='sheet open'
+};
+el('closeMine').onclick=closeMine;
+el('tryHello').onclick=function(){closeMine();hello(true)};
+
+/* Welcome: the car unlocks with two blinks, the headlights come on, and the voice speaks. */
+var steps=[],trying=false,retried=false;
+function step(ms,fn){steps.push(setTimeout(fn,ms))}
+function chime(){
+ var Sound=window.AudioContext||window.webkitAudioContext;if(!Sound)return;
+ try{
+  var a=new Sound(),t=a.currentTime+.05;
+  [[880,0],[659.3,.42]].forEach(function(n){
+   var o=a.createOscillator(),g=a.createGain();
+   o.frequency.value=n[0];o.connect(g);g.connect(a.destination);
+   g.gain.setValueAtTime(.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(.22,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]+.8);
+   o.start(t+n[1]);o.stop(t+n[1]+.85)
+  });
+  setTimeout(function(){a.close&&a.close()},2500)
+ }catch(e){}
+}
+function speech(){return (my.name.trim()?my.name.trim()+', ':'')+'welcome to '+(my.to.trim()||'Eagle Eye')+'. '+(my.say.trim()||'Please fasten your seatbelt')+'.'}
+function speak(){if(nativeApp&&my.voice)action('say/'+encodeURIComponent(speech()))}
+/* No voice engine answered. After a cold start it may only be late, so try once more. */
+window.mute=function(){
+ if(trying)return notice('This stereo has no voice engine. Install Speech Services by Google.');
+ if(!retried&&root.className){retried=true;step(2500,speak)}
+};
+function hello(now){
+ endHello(true);trying=!!now;retried=false;
+ var where='Welcome to '+(my.to.trim()||'Eagle Eye');
+ el('who').textContent=my.name.trim();el('where').textContent=where;
+ el('saying').textContent=my.say.trim()||'Please fasten your seatbelt';
+ root.className='hello';
+ el('where').style.fontSize='';
+ var room=stage.clientWidth*.9,wide=el('where').scrollWidth;
+ if(wide>room)el('where').style.fontSize=(parseFloat(getComputedStyle(el('where')).fontSize)*room/wide)+'px';
+ step(900,function(){root.className='hello blip';if(my.voice)chime()});
+ step(1150,function(){root.className='hello'});
+ step(1450,function(){root.className='hello blip'});
+ step(1700,function(){root.className='hello lit'});
+ step(2000,speak);
+ step(8500,function(){endHello()})
+}
+function endHello(quiet){
+ steps.forEach(clearTimeout);steps=[];
+ if(!root.className)return;
+ root.className='';if(!quiet)setTimeout(sweep,500)
+}
+el('hello').onclick=function(){endHello()};
+
+/* When to welcome: after the stereo starts or wakes, not on the way back from Maps.
+   Android reports how long the stereo has been on, so a restart is never mistaken. */
+var upAt=null,upMark=0,first=true;
+function clockNow(){return window.performance&&performance.now?performance.now():Date.now()}
+function note(){if(upAt!==null)keep('up',String(Math.round(upAt+clockNow()-upMark)))}
+window.boot=function(up){
+ var last=saved('up'),away=saved('away')==='1',gap=up-last,cold=first;
+ first=false;upAt=up;upMark=clockNow();keep('away','0');note();
+ var start=last===null||gap<0||(away?gap>3*3600000:cold||gap>600000);
+ if(start&&my.hello&&!moving&&!preview)hello();
+ else if(cold){root.className='';sweep()}
+};
+setInterval(note,60000);
+if(nativeApp){
+ if(my.hello)root.className='wait';
+ setTimeout(function(){if(first){first=false;if(my.hello)hello();else sweep()}},1500)
+}else if(my.hello)hello();else sweep();
+
 document.addEventListener('visibilitychange',function(){
- if(!document.hidden)return retry(300);
- saveTrip();
+ if(!document.hidden){if(nativeApp)action('boot');askSong();return retry(300)}
+ note();saveTrip();closeMine();closePlayer();endHello(true);
  endDemo();closeSetup();display(null,'Start GPS');drop();resetData()
 });
 })();

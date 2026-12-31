@@ -33,15 +33,32 @@ Base64='Landroid/util/Base64;'
 Window='Landroid/view/Window;'
 V,I,Z,F,J='V','I','Z','F','J'
 fine='android.permission.ACCESS_FINE_LOCATION'
-d.cls(Home,Activity,[Listener])
+Speech='Landroid/speech/tts/TextToSpeech;'
+SpeechReady='Landroid/speech/tts/TextToSpeech$OnInitListener;'
+Sessions='Landroid/media/session/MediaSessionManager;'
+Control='Landroid/media/session/MediaController;'
+State='Landroid/media/session/PlaybackState;'
+Meta='Landroid/media/MediaMetadata;'
+About='Landroid/media/MediaDescription;'
+Bitmap='Landroid/graphics/Bitmap;'
+Format='Landroid/graphics/Bitmap$CompressFormat;'
+Bytes='Ljava/io/ByteArrayOutputStream;'
+Listening='Landroid/service/notification/NotificationListenerService;'
+Player='Lpk/eagle/dashboard/Player;'
+d.cls(Home,Activity,[Listener,SpeechReady])
 d.cls(Client,WebClient)
 web=d.field(Home,Web,'web')
 gps=d.field(Home,Manager,'gps')
 apps=d.field(Home,List,'installed')
 slot=d.field(Home,String,'slot')
 owner=d.field(Client,Home,'owner')
+voice=d.field(Home,Speech,'voice')
+words=d.field(Home,String,'words')
 
-for c,sup in [(Home,Activity),(Client,WebClient)]:
+# Player is empty on purpose. Android only reveals the current song to apps that own a
+# notification listener the user has allowed. This one never looks at a notification.
+d.cls(Player,Listening)
+for c,sup in [(Home,Activity),(Client,WebClient),(Player,Listening)]:
     b=d.code(c,'<init>',V)
     b.call('d',[15],sup,'<init>',V)
     b.ret()
@@ -63,6 +80,7 @@ b.num(2,1)
 for method in ('setJavaScriptEnabled','setDomStorageEnabled','setBlockNetworkLoads'):
     b.call('v',[1,2],Settings,method,V,Z)
 b.num(2,0)
+b.call('v',[1,2],Settings,'setMediaPlaybackRequiresUserGesture',V,Z) # the welcome chime
 for method in ('setAllowFileAccess','setAllowContentAccess','setAllowUniversalAccessFromFileURLs'):
     b.call('v',[1,2],Settings,method,V,Z)
 b.new(2,Client)
@@ -356,6 +374,209 @@ b.call('v',[14,15],Home,'drawer',V,String)
 b.ret()
 b.catch('begin','error','error')
 
+# Welcome voice. The engine starts on first use and speaks once it is ready.
+b=d.code(Home,'say',V,String)
+b.call('s',[15],Uri,'decode',String,String,out=0)
+b.put(0,14,words)
+b.get(1,14,voice)
+b.nz(1,'ready')
+b.new(1,Speech)
+b.call('d',[1,14,14],Speech,'<init>',V,Context,SpeechReady)
+b.put(1,14,voice)
+b.ret()
+b.label('ready')
+b.call('v',[14],Home,'speak',V)
+b.ret()
+
+b=d.code(Home,'speak',V)
+b.get(0,15,voice)
+b.zero(0,'end')
+b.string(1,'en-US')
+b.call('s',[1],'Ljava/util/Locale;','forLanguageTag','Ljava/util/Locale;',String,out=1)
+b.call('v',[0,1],Speech,'setLanguage',I,'Ljava/util/Locale;')
+b.get(1,15,words)
+b.num(2,0)
+b.num(3,0)
+b.string(4,'eagle')
+b.call('v',[0,1,2,3,4],Speech,'speak',I,Text,I,Bundle,String)
+b.label('end')
+b.ret()
+
+b=d.code(Home,'onInit',V,I)
+b.nz(15,'failed')
+b.call('v',[14],Home,'speak',V)
+b.ret()
+b.label('failed')
+b.num(0,0)
+b.put(0,14,voice) # the next request tries again
+b.string(0,'window.mute && mute()')
+b.call('v',[14,0],Home,'script',V,String)
+b.ret()
+
+b=d.code(Home,'onDestroy',V)
+b.call('p',[15],Activity,'onDestroy',V)
+b.get(0,15,voice)
+b.zero(0,'end')
+b.call('v',[0],Speech,'shutdown',V)
+b.label('end')
+b.ret()
+
+# Milliseconds since the stereo started. The page uses it to tell a start from a return.
+b=d.code(Home,'boot',V)
+b.new(0,Builder)
+b.call('d',[0],Builder,'<init>',V)
+append('window.boot && boot(')
+b.call('s',[],'Landroid/os/SystemClock;','elapsedRealtime',J,out=2)
+b.call('v',[0,2,3],Builder,'append',Builder,J)
+append(')')
+b.call('v',[0],Builder,'toString',String,out=1)
+b.call('v',[15,1],Home,'script',V,String)
+b.ret()
+
+# The player Android ranks first, normally the one playing. Throws until the user allows it.
+b=d.code(Home,'session',Control)
+b.string(0,'media_session')
+b.call('v',[15,0],Context,'getSystemService',Object,String,out=0)
+b.cast(0,Sessions)
+b.new(1,Component)
+b.string(2,'pk.eagle.dashboard.Player')
+b.call('d',[1,15,2],Component,'<init>',V,Context,String)
+b.call('v',[0,1],Sessions,'getActiveSessions',List,Component,out=3)
+b.call('i',[3],List,'size',I,out=4)
+b.num(0,0)
+b.zero(4,'end')
+b.call('i',[3,0],List,'get',Object,I,out=0)
+b.cast(0,Control)
+b.op(0x0011)
+b.label('end')
+b.num(0,0)
+b.op(0x0011)
+
+b=d.code(Home,'tidy',String,Text)
+b.zero(15,'empty')
+b.call('s',[15],String,'valueOf',String,Object,out=0)
+b.num(1,10)
+b.num(2,32)
+b.call('v',[0,1,2],String,'replace',String,'C','C',out=0)
+b.op(0x0011)
+b.label('empty')
+b.string(0,'')
+b.op(0x0011)
+
+# Title, artist, length, position, and how long ago that position was true. One per line.
+b=d.code(Home,'song',V)
+b.label('begin')
+b.call('v',[15],Home,'session',Control,out=3)
+b.zero(3,'none')
+b.call('v',[3],Control,'getMetadata',Meta,out=4)
+b.zero(4,'none')
+b.new(0,Builder)
+b.call('d',[0],Builder,'<init>',V)
+b.call('v',[4],Meta,'getDescription',About,out=5)
+for part in ('getTitle','getSubtitle'):
+    b.call('v',[5],About,part,Text,out=6)
+    b.call('v',[15,6],Home,'tidy',String,Text,out=6)
+    appendreg(6)
+    append('\n')
+b.string(1,'android.media.metadata.DURATION')
+b.call('v',[4,1],Meta,'getLong',J,String,out=6)
+b.call('v',[0,6,7],Builder,'append',Builder,J)
+append('\n')
+b.string(9,'pause')
+b.call('v',[3],Control,'getPlaybackState',State,out=8)
+b.zero(8,'still')
+b.call('v',[8],State,'getState',I,out=10)
+b.num(11,3) # STATE_PLAYING
+b.branch(0xba33,'position') # if-ne v10, v11
+b.string(9,'play')
+b.label('position')
+b.call('v',[8],State,'getPosition',J,out=10)
+b.call('v',[0,10,11],Builder,'append',Builder,J)
+append('\n')
+b.call('s',[],'Landroid/os/SystemClock;','elapsedRealtime',J,out=10)
+b.call('v',[8],State,'getLastPositionUpdateTime',J,out=12)
+b.op(0x0a9c,0x0c0a) # sub-long v10, v10, v12
+b.call('v',[0,10,11],Builder,'append',Builder,J)
+b.jump('show')
+b.label('still')
+append('0\n0')
+b.label('show')
+append('\n')
+b.call('v',[0],Builder,'toString',String,out=1)
+b.jump('send')
+b.label('none')
+b.string(9,'none')
+b.string(1,'')
+b.jump('send')
+b.label('end')
+b.label('locked')
+b.op(13)
+b.string(0,'audio')
+b.call('v',[15,0],Context,'getSystemService',Object,String,out=0)
+b.cast(0,Audio)
+b.call('v',[0],Audio,'isMusicActive',Z,out=0)
+b.string(1,'')
+b.string(9,'lockedplay')
+b.nz(0,'send')
+b.string(9,'locked')
+b.label('send')
+b.string(2,'song')
+b.call('v',[15,2,9,1],Home,'send',V,String,String,String)
+b.ret()
+b.catch('begin','end','locked')
+
+# Cover picture, cropped to a square and small enough for a slow panel.
+b=d.code(Home,'art',V)
+b.label('begin')
+b.call('v',[15],Home,'session',Control,out=0)
+b.zero(0,'none')
+b.call('v',[0],Control,'getMetadata',Meta,out=1)
+b.zero(1,'none')
+b.string(2,'android.media.metadata.ALBUM_ART')
+b.call('v',[1,2],Meta,'getBitmap',Bitmap,String,out=3)
+b.nz(3,'have')
+b.string(2,'android.media.metadata.ART')
+b.call('v',[1,2],Meta,'getBitmap',Bitmap,String,out=3)
+b.zero(3,'none')
+b.label('have')
+b.num(4,320)
+b.call('s',[3,4,4],'Landroid/media/ThumbnailUtils;','extractThumbnail',Bitmap,Bitmap,I,I,out=3)
+b.zero(3,'none')
+b.new(5,Bytes)
+b.call('d',[5],Bytes,'<init>',V)
+b.string(6,'JPEG')
+b.call('s',[6],Format,'valueOf',Format,String,out=6)
+b.num(7,80)
+b.call('v',[3,6,7,5],Bitmap,'compress',Z,Format,I,'Ljava/io/OutputStream;')
+b.call('v',[5],Bytes,'toByteArray','[B',out=8)
+b.num(2,2)
+b.call('s',[8,2],Base64,'encodeToString',String,'[B',I,out=8)
+b.new(0,Builder)
+b.call('d',[0],Builder,'<init>',V)
+append("window.art && art('")
+appendreg(8)
+append("')")
+b.call('v',[0],Builder,'toString',String,out=1)
+b.jump('send')
+b.label('end')
+b.label('failure')
+b.op(13)
+b.label('none')
+b.string(1,"window.art && art('')")
+b.label('send')
+b.call('v',[15,1],Home,'script',V,String)
+b.ret()
+b.catch('begin','end','failure')
+
+# Opens one of Android's own settings pages.
+b=d.code(Home,'page',V,String)
+b.new(0,Intent)
+b.call('d',[0,15],Intent,'<init>',V,String)
+b.op(0x0115,0x1000) # NEW_TASK
+b.call('v',[0,1],Intent,'addFlags',Intent,I)
+b.call('v',[14,0],Context,'startActivity',V,Intent)
+b.ret()
+
 # Media keys reach whichever player is active, exactly like headset buttons.
 b=d.code(Home,'media',V,I)
 b.string(0,'audio')
@@ -391,7 +612,9 @@ slots=('maps','music','radio','phone')
 # 'gps' may ask for permission or open settings. 'track' only starts what is already allowed.
 routes={'gps':('permission',None),'track':('track',None),'apps':('drawer',''),'obd':('chooseLink','obd'),
     'bridge':('chooseLink','bridge'),'disconnect':('forget',None),'reconnect':('reconnect',None),
-    'play':('media',85),'next':('media',87),'prev':('media',88),'volup':('volume',1),'voldown':('volume',-1)}
+    'play':('media',85),'next':('media',87),'prev':('media',88),'volup':('volume',1),'voldown':('volume',-1),
+    'boot':('boot',None),'song':('song',None),'art':('art',None),
+    'settings':('page','android.settings.SETTINGS'),'access':('page','android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS')}
 for name in slots:
     routes[name]=('open',name)
     routes['assign-'+name]=('drawer',name)
@@ -418,15 +641,12 @@ for action,method in (('launch/','launch'),('pick/','pick')):
     b.call('v',[0,1],Home,method,V,I)
     b.jump('done')
     b.label('next'+action)
-b.string(1,'eagle://settings')
-b.call('v',[1,15],String,'equals',Z,Object,out=2)
+b.string(1,'eagle://say/')
+b.call('v',[15,1],String,'startsWith',Z,String,out=2)
 b.zero(2,'done')
-b.new(1,Intent)
-b.string(2,'android.settings.SETTINGS')
-b.call('d',[1,2],Intent,'<init>',V,String)
-b.op(0x0215,0x1000)
-b.call('v',[1,2],Intent,'addFlags',Intent,I)
-b.call('v',[0,1],Context,'startActivity',V,Intent)
+b.num(1,len('eagle://say/'))
+b.call('v',[15,1],String,'substring',String,I,out=1)
+b.call('v',[0,1],Home,'say',V,String)
 b.label('done')
 b.num(0,1)
 b.op(0x000f)

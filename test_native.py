@@ -71,7 +71,7 @@ def args(w,pc):
 
 # ---- 1. type check
 PARENT={'Landroid/webkit/WebView;':'Landroid/view/View;','Landroid/app/Activity;':'Landroid/content/Context;',
-    'Ljava/lang/String;':'Ljava/lang/CharSequence;',
+    'Ljava/lang/String;':'Ljava/lang/CharSequence;','Ljava/io/ByteArrayOutputStream;':'Ljava/io/OutputStream;',
     'Landroid/content/pm/ActivityInfo;':'Landroid/content/pm/ComponentInfo;'}
 def fits(d,a,b):
     if a==b or b==OBJ:return True
@@ -255,6 +255,7 @@ class Phone:
         self.o.update(o)
         self.labels=[('Radio','com.vendor.radio','com.vendor.radio.Main'),("Bob's \"Music\"\nPlayer",'org.music','org.music.Go'),('نقشہ','pk.maps','pk.maps.M')]
         self.m=Machine(d,self.api);self.home=Obj(APP+'Home;');self.client=None
+        self.said=[];self.tts=0
         self.call('onCreate',None)
     def call(self,name,*a):return self.m.call(APP+'Home;',name,[self.home,*a])
     def url(self,u):
@@ -273,9 +274,10 @@ class Phone:
     def api(self,c,n,ps,a):
         s=a[0] if a else None;c=c.split('/')[-1][:-1];o=self.o
         if n=='<init>':
+            if c=='TextToSpeech':self.tts+=1;assert a[1] is self.home and a[2] is self.home;return
             if c=='Intent':s.f.update(action=a[1] if len(a)>1 else None,cat=[],flags=0)
             if c=='StringBuilder':s.f['t']=''
-            if c=='ComponentName':s.f['n']=a[1]+'/'+a[2]
+            if c=='ComponentName':s.f['n']=a[1]+'/'+a[2] if isinstance(a[1],str) else a[2]
             if c=='KeyEvent':s.f['k']=(a[1],a[2])
             return
         if c=='StringBuilder':
@@ -295,6 +297,33 @@ class Phone:
             if n=='split':return s.split(a[1])
             if n=='valueOf':return s
             if n=='getBytes':return s.encode({'UTF-8':'utf-8','US-ASCII':'ascii'}[a[1]],'replace')
+        if c=='Uri' and n=='decode':
+            from urllib.parse import unquote
+            return unquote(s)
+        if n=='forLanguageTag':return Obj('Locale')
+        if n=='setLanguage':return 0
+        if n=='speak':assert not a[2] and not a[3];self.said.append(a[1]);return 0
+        if n=='shutdown':self.said.append('shutdown');return
+        if n=='elapsedRealtime':return 500000
+        if n=='isMusicActive':return int(o.get('music',0))
+        if n=='getActiveSessions':
+            assert a[1].f['n']=='pk.eagle.dashboard.Player'
+            if not o.get('allowed'):raise Throw('SecurityException')
+            return [Obj('Control')]*(o.get('song') is not None)
+        if n=='getMetadata':return Obj('Meta') if o['song'] else None
+        if n=='getDescription':return Obj('About')
+        if n=='getTitle':return o['song'][0]
+        if n=='getSubtitle':return o['song'][1]
+        if n=='getLong':assert a[1].endswith('.DURATION');return o['song'][2]
+        if n=='getPlaybackState':return Obj('State') if o['song'][3] is not None else None
+        if n=='getState':return o['song'][3]
+        if n=='getPosition':return 61000
+        if n=='getLastPositionUpdateTime':return 498000
+        if n=='getBitmap':return Obj('Bitmap') if a[1] in o.get('art',()) else None
+        if n=='extractThumbnail':assert a[1:]==[320,320];return s
+        if n=='valueOf':return s
+        if n=='compress':assert a[1]=='JPEG' and a[2]==80;a[3].f['b']=b'\xff\xd8jpeg';return 1
+        if n=='toByteArray':return s.f['b']
         if n=='parseInt':
             if not re.fullmatch(r'-?\d+',s):raise Throw('NumberFormatException')
             return int(s)
@@ -304,7 +333,7 @@ class Phone:
         if n=='loadUrl':assert a[1]=='file:///android_asset/index.html';return
         if n=='getSettings':return Obj('S')
         if n=='getWindow':return Obj('W')
-        if n in ('setContentView','addFlags') and c in ('Activity','Window') or c=='WebSettings' or (c=='Activity' and n in ('onCreate','onResume','onPause')):return
+        if n in ('setContentView','addFlags') and c in ('Activity','Window') or c=='WebSettings' or (c=='Activity' and n in ('onCreate','onResume','onPause','onDestroy')):return
         if n=='getSystemService':return Obj(a[1])
         if n=='checkSelfPermission':return 0 if o['granted'] else -1
         if n=='requestPermissions':self.asked=a[1];return
@@ -412,6 +441,28 @@ def scenarios(d):
     assert p.keys==[(0,85),(1,85),(0,87),(1,87),(0,88),(1,88)] and p.volume==[(3,1,1),(3,-1,1)]
     p.o['dnd']=1;assert p.url('eagle://volup')=='window.failed && failed()'
 
+    # Welcome voice: one engine, speaks when ready, tries again after a failure.
+    p=Phone(d);p.url('eagle://say/Taha%2C%20it%27s%20%D8%AE');assert p.tts==1 and not p.said
+    p.call('onInit',0);assert p.said==["Taha, it's خ"]
+    p.url('eagle://say/Again');assert p.tts==1 and p.said[-1]=='Again'
+    p.call('onDestroy');assert p.said[-1]=='shutdown'
+    p=Phone(d);p.url('eagle://say/x');p.call('onInit',-1);assert 'mute()' in p.js[-1] and not p.said
+    p.url('eagle://say/y');assert p.tts==2
+    Phone(d).call('onDestroy')
+    assert Phone(d).url('eagle://boot')=='window.boot && boot(500000)'
+
+    # Song names: locked until allowed, then title, artist, times and cover.
+    assert "song('locked',''" in Phone(d).url('eagle://song') and "song('lockedplay',''" in Phone(d,music=1).url('eagle://song')
+    assert "song('none',''" in Phone(d,allowed=1).url('eagle://song') and "song('none',''" in Phone(d,allowed=1,song=()).url('eagle://song')
+    js=Phone(d,allowed=1,song=('Dil\n"Se"',None,215000,3)).url('eagle://song');assert "song('play'" in js and text(js)=='Dil "Se"\n\n215000\n61000\n2000\n'
+    js=Phone(d,allowed=1,song=('A','B',0,2)).url('eagle://song');assert "song('pause'" in js
+    js=Phone(d,allowed=1,song=('A','B',0,None)).url('eagle://song');assert "song('pause'" in js and text(js)=='A\nB\n0\n0\n0\n'
+    for art in ('ALBUM_ART','ART'):
+        js=Phone(d,allowed=1,song=('A','B',0,3),art=('android.media.metadata.'+art,)).url('eagle://art');assert js=="window.art && art('"+b64encode(b'\xff\xd8jpeg').decode()+"')"
+    for o in (dict(),dict(allowed=1),dict(allowed=1,song=('A','B',0,3))):assert Phone(d,**o).url('eagle://art')=="window.art && art('')"
+    p=Phone(d);p.url('eagle://access');assert p.started==['android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS']
+    p.o['missing']=p.started[:];assert 'failed()' in p.url('eagle://access')
+
     # Bluetooth: pick, setup requests once, repeat the rest, remember the device.
     p=Phone(d,reply=lambda q:b'410C2EE0\r>')
     js=p.url('eagle://obd');assert js.startswith("window.deviceList && deviceList('obd','") and text(js)=='OBDII\t00:11:22:33:44:55\nPaired device\tAA:BB:CC:DD:EE:FF\n'
@@ -439,4 +490,4 @@ if __name__=='__main__':
     for mi in dex.code:check(dex,mi)
     print('Type check passed for',len(dex.code),'methods')
     scenarios(dex)
-    print('GPS, shortcuts, media keys, Bluetooth, reconnect and error paths passed')
+    print('GPS, shortcuts, media keys, voice, song names, Bluetooth, reconnect and error paths passed')
